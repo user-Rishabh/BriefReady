@@ -44,7 +44,10 @@ cd backend
 ```
 
 `pytest` uses hand-written AI replies and needs no key. `scripts.live_check` sends 8 sample
-messages to the real Gemini API, so it needs a key and uses some of your quota.
+messages to the real Gemini API, so it needs a key and uses some of your quota. Add a name to run one
+sample, for example `scripts.live_check bakery`.
+
+If Gemini is busy, the backend tries again once, then uses `GEMINI_FALLBACK_MODEL`.
 
 ## API
 

@@ -1,6 +1,8 @@
 """Runs every sample message through the real Gemini API and checks the results.
 
-From the backend folder:  python -m scripts.live_check
+From the backend folder:
+  python -m scripts.live_check           all samples
+  python -m scripts.live_check bakery    only the named samples
 """
 
 import asyncio
@@ -13,7 +15,7 @@ from app.services.extraction_service import extract_requirements
 from app.services.llm_service import GeminiService
 from tests.samples import SAMPLES
 
-PAUSE_SECONDS = 7  # Keeps the check under free-tier limits per minute.
+PAUSE_SECONDS = 15  # Keeps the check under free-tier limits per minute.
 
 # Categories each sample must produce, and categories it must not.
 EXPECTED: dict[str, tuple[set[str], set[str]]] = {
@@ -46,11 +48,18 @@ def find_problems(name: str, result: ExtractionResponse) -> list[str]:
     return problems
 
 
-async def main() -> int:
+async def main(names: list[str]) -> int:
+    unknown = [name for name in names if name not in SAMPLES]
+    if unknown:
+        print(f"Unknown sample: {', '.join(unknown)}. Choose from: {', '.join(SAMPLES)}")
+        return 2
+
     llm = GeminiService(get_settings())
     failed = 0
+    service_errors_in_a_row = 0
 
-    for index, (name, message) in enumerate(SAMPLES.items()):
+    for index, name in enumerate(names or SAMPLES):
+        message = SAMPLES[name]
         if index:
             await asyncio.sleep(PAUSE_SECONDS)
         print(f"\n=== {name}\n{message}")
@@ -59,9 +68,12 @@ async def main() -> int:
         except AnalysisError as error:
             print(f"  FAIL  {error.code}: {error.message}")
             failed += 1
-            if not error.retryable:
-                break
+            service_errors_in_a_row += 1
+            if not error.retryable or service_errors_in_a_row == 2:
+                print("\nStopped early to save your daily quota. This is a service problem, not a wrong result.")
+                return 1
             continue
+        service_errors_in_a_row = 0
 
         for section in SECTION_CATEGORIES:
             for entry in getattr(result, section):
@@ -81,4 +93,4 @@ async def main() -> int:
 if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(asyncio.run(main()))
+    sys.exit(asyncio.run(main(sys.argv[1:])))

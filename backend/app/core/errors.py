@@ -25,7 +25,7 @@ def not_configured() -> AnalysisError:
 def model_unavailable() -> AnalysisError:
     return AnalysisError(
         "model_unavailable",
-        "The AI model name was not accepted. Check GEMINI_MODEL in backend/.env.",
+        "An AI model name was not accepted. Check GEMINI_MODEL and GEMINI_FALLBACK_MODEL in backend/.env.",
         503,
         retryable=False,
     )
@@ -47,6 +47,12 @@ def timed_out() -> AnalysisError:
 def service_unavailable() -> AnalysisError:
     return AnalysisError(
         "ai_unavailable", "The AI service could not be reached. Try again in a moment.", 502, retryable=True
+    )
+
+
+def service_busy() -> AnalysisError:
+    return AnalysisError(
+        "ai_busy", "The AI service is busy right now. Wait a minute, then try again.", 503, retryable=True
     )
 
 

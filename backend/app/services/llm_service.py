@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import random
 from typing import Protocol
 
 from google import genai
@@ -21,6 +22,13 @@ BLOCKED_REASONS = {
 }
 
 
+# These problems often affect one model only.
+TRY_NEXT_MODEL = {"ai_busy", "ai_unavailable", "rate_limited", "timeout"}
+
+ATTEMPTS_PER_MODEL = 2
+RETRY_DELAY_SECONDS = 1.5
+
+
 class LLMService(Protocol):
     async def generate_json(self, *, system: str, prompt: str, schema: dict) -> str:
         """Returns the raw JSON text, or raises AnalysisError."""
@@ -36,28 +44,55 @@ class GeminiService:
         if not api_key:
             raise errors.not_configured()
 
+        models = [self._settings.gemini_model]
+        fallback = self._settings.gemini_fallback_model.strip()
+        if fallback and fallback not in models:
+            models.append(fallback)
+
+        # The models share the time limit, so a stuck first model leaves time for the second.
+        seconds_per_model = self._settings.llm_timeout_seconds / len(models)
+
+        for position, model in enumerate(models, start=1):
+            try:
+                return await self._ask_model(model, seconds_per_model, api_key, system, prompt, schema)
+            except errors.AnalysisError as error:
+                if error.code not in TRY_NEXT_MODEL or position == len(models):
+                    raise
+                logger.warning("%s failed (%s), trying %s", model, error.code, models[position])
+        raise errors.service_unavailable()
+
+    async def _ask_model(
+        self, model: str, seconds: float, api_key: str, system: str, prompt: str, schema: dict
+    ) -> str:
+        """Asks one model, and asks again once if it is only busy."""
         try:
-            async with asyncio.timeout(self._settings.llm_timeout_seconds):
-                response = await self._call(api_key, system, prompt, schema)
+            async with asyncio.timeout(seconds):
+                for attempt in range(1, ATTEMPTS_PER_MODEL + 1):
+                    try:
+                        return _read_text(await self._call(model, api_key, system, prompt, schema))
+                    except genai_errors.APIError as exc:
+                        # The provider's message can repeat request content, so only the code is logged.
+                        logger.warning("%s returned an error: code=%s status=%s", model, exc.code, exc.status)
+                        error = _translate_api_error(exc)
+                        if error.code != "ai_busy" or attempt == ATTEMPTS_PER_MODEL:
+                            raise error from None
+                        await asyncio.sleep(RETRY_DELAY_SECONDS + random.random())
+        except errors.AnalysisError:
+            raise
         except TimeoutError:
             raise errors.timed_out() from None
-        except genai_errors.APIError as exc:
-            # The provider's message can repeat request content, so only the code is logged.
-            logger.warning("Gemini returned an error: code=%s status=%s", exc.code, exc.status)
-            raise _translate_api_error(exc) from None
         except Exception as exc:
-            logger.warning("Gemini call failed: %s", type(exc).__name__)
+            logger.warning("%s call failed: %s", model, type(exc).__name__)
             if "Timeout" in type(exc).__name__:
                 raise errors.timed_out() from None
             raise errors.service_unavailable() from None
+        raise errors.service_busy()
 
-        return _read_text(response)
-
-    async def _call(self, api_key: str, system: str, prompt: str, schema: dict):
+    async def _call(self, model: str, api_key: str, system: str, prompt: str, schema: dict):
         client = genai.Client(api_key=api_key)
         async with client.aio as session:
             return await session.models.generate_content(
-                model=self._settings.gemini_model,
+                model=model,
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     system_instruction=system,
@@ -78,6 +113,8 @@ def _translate_api_error(exc: genai_errors.APIError) -> errors.AnalysisError:
         return errors.model_unavailable()
     if exc.code == 429:
         return errors.rate_limited()
+    if exc.code == 503:
+        return errors.service_busy()
     if exc.code in (408, 504):
         return errors.timed_out()
     return errors.service_unavailable()

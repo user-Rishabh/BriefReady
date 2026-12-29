@@ -9,6 +9,7 @@ from app.core import errors
 from app.core.config import Settings
 from app.core.errors import AnalysisError
 from app.main import MAX_BODY_BYTES, app
+from app.services import llm_service
 from app.services.llm_service import GeminiService
 from tests.conftest import item
 from tests.samples import BAKERY
@@ -63,6 +64,7 @@ def test_repeated_malformed_output_is_an_error(call_api):
         errors.rate_limited(),
         errors.timed_out(),
         errors.service_unavailable(),
+        errors.service_busy(),
         errors.content_blocked(),
     ],
     ids=lambda error: error.code,
@@ -95,7 +97,11 @@ def run_gemini(monkeypatch, outcome, timeout=1.0, key="test-key"):
         return outcome
 
     monkeypatch.setattr(GeminiService, "_call", fake_call)
-    settings = Settings(_env_file=None, gemini_api_key=key, llm_timeout_seconds=timeout)
+    monkeypatch.setattr(llm_service, "RETRY_DELAY_SECONDS", 0)
+    monkeypatch.setattr(llm_service.random, "random", lambda: 0)
+    settings = Settings(
+        _env_file=None, gemini_api_key=key, llm_timeout_seconds=timeout, gemini_fallback_model=""
+    )
     return asyncio.run(GeminiService(settings).generate_json(system="", prompt="", schema={}))
 
 
@@ -122,6 +128,7 @@ def test_gemini_success(monkeypatch):
         (api_error(404), "model_unavailable"),
         (api_error(429), "rate_limited"),
         (api_error(500), "ai_unavailable"),
+        (api_error(503), "ai_busy"),
         (api_error(504), "timeout"),
         (ConnectionError("offline"), "ai_unavailable"),
         (reply(reason="SAFETY"), "content_blocked"),
@@ -145,3 +152,61 @@ def test_missing_key(monkeypatch):
     with pytest.raises(AnalysisError) as caught:
         run_gemini(monkeypatch, reply("{}"), key="  ")
     assert caught.value.code == "not_configured"
+
+
+def run_with_fallback(monkeypatch, outcomes, timeout=1.0):
+    """Runs with a main and a second model. Returns the text and the models that were asked."""
+    asked = []
+
+    async def fake_call(self, model, *args):
+        asked.append(model)
+        outcome = outcomes[model].pop(0)
+        if outcome == "slow":
+            await asyncio.sleep(5)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(GeminiService, "_call", fake_call)
+    monkeypatch.setattr(llm_service, "RETRY_DELAY_SECONDS", 0)
+    monkeypatch.setattr(llm_service.random, "random", lambda: 0)
+    settings = Settings(
+        _env_file=None,
+        gemini_api_key="k",
+        gemini_model="main",
+        gemini_fallback_model="second",
+        llm_timeout_seconds=timeout,
+    )
+    try:
+        text = asyncio.run(GeminiService(settings).generate_json(system="", prompt="", schema={}))
+    except AnalysisError as error:
+        text = error.code
+    return text, asked
+
+
+def test_busy_model_is_asked_again(monkeypatch):
+    outcomes = {"main": [api_error(503), reply("ok")]}
+    assert run_with_fallback(monkeypatch, outcomes) == ("ok", ["main", "main"])
+
+
+def test_second_model_is_used_when_the_first_stays_busy(monkeypatch):
+    outcomes = {"main": [api_error(503), api_error(503)], "second": [reply("ok")]}
+    assert run_with_fallback(monkeypatch, outcomes) == ("ok", ["main", "main", "second"])
+
+
+@pytest.mark.parametrize("problem", [api_error(429), api_error(500), "slow", ConnectionError()])
+def test_second_model_is_used_at_once_for_other_failures(monkeypatch, problem):
+    outcomes = {"main": [problem], "second": [reply("ok")]}
+    assert run_with_fallback(monkeypatch, outcomes, timeout=0.2) == ("ok", ["main", "second"])
+
+
+@pytest.mark.parametrize(
+    ("problem", "code"), [(api_error(403), "not_configured"), (reply(reason="SAFETY"), "content_blocked")]
+)
+def test_second_model_is_not_used_when_it_cannot_help(monkeypatch, problem, code):
+    assert run_with_fallback(monkeypatch, {"main": [problem]}) == (code, ["main"])
+
+
+def test_both_models_busy(monkeypatch):
+    outcomes = {"main": [api_error(503)] * 2, "second": [api_error(503)] * 2}
+    assert run_with_fallback(monkeypatch, outcomes)[0] == "ai_busy"
