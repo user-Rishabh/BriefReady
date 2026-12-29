@@ -1,66 +1,52 @@
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
+import { ProjectStatusBadge } from "@/components/project/project-status-badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import type { ProjectStatus, ProjectSummary } from "@/types/project";
-
-const statusLabels: Record<ProjectStatus, string> = {
-  draft: "In review",
-  preliminary: "Preliminary brief",
-  ready: "Approved brief",
-};
-
-const dateFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-});
-/** Example dates have no time, so they are read as UTC to show the same day everywhere. */
-const exampleDateFormatter = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+import { projectTitle, projectType } from "@/lib/brief";
+import { formatDateTime } from "@/lib/format";
+import { approvalLabel, currentStage, stagePath } from "@/lib/stages";
+import type { Project } from "@/types/project";
 
 interface ProjectCardProps {
-  project: ProjectSummary;
-  /** Left out for examples, which cannot be deleted. */
-  onDelete?: () => void;
+  project: Project;
+  headingLevel: "h2" | "h3";
+  onDelete: () => void;
 }
 
-export function ProjectCard({ project, onDelete }: ProjectCardProps) {
+export function ProjectCard({ project, headingLevel: Heading, onDelete }: ProjectCardProps) {
+  const title = projectTitle(project);
+  const stage = currentStage(project);
+  const details = [
+    { label: "Type", value: projectType(project) ?? "Not stated" },
+    { label: "Current stage", value: stage?.label ?? "All steps done" },
+    { label: "Approval", value: approvalLabel(project) },
+    { label: "Last updated", value: formatDateTime(project.updatedAt) },
+  ];
+
   return (
-    <article
-      className={cn(
-        "flex h-full flex-col rounded-lg border bg-card p-5",
-        project.isExample && "border-dashed border-input",
-      )}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <h4 className="min-w-0 text-lg leading-snug font-semibold break-words">
-          {project.isExample ? (
-            project.name
-          ) : (
-            <Link href={`/workspace?project=${project.id}`} className="underline-offset-4 hover:underline">
-              {project.name}
-            </Link>
-          )}
-        </h4>
-        {project.isExample && <Badge variant="outline">Example</Badge>}
+    <article className="flex h-full flex-col rounded-lg border bg-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <Heading className="min-w-0 text-lg leading-snug font-semibold break-words">{title}</Heading>
+        <ProjectStatusBadge project={project} />
       </div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-        <Badge>{statusLabels[project.status]}</Badge>
-        <time dateTime={project.updatedAt} className="text-sm text-muted-foreground">
-          {(project.isExample ? exampleDateFormatter : dateFormatter).format(new Date(project.updatedAt))}
-        </time>
-      </div>
-      {onDelete && (
-        <Button type="button" size="sm" variant="ghost" className="mt-3 -ml-3 w-fit" onClick={onDelete}>
-          Delete<span className="sr-only"> {project.name}</span>
+      <dl className="mt-4 mb-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[0.9375rem]">
+        {details.map(({ label, value }) => (
+          <div key={label} className="contents">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="min-w-0 break-words">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-auto flex items-center gap-2">
+        <Button asChild size="sm" variant="outline">
+          <Link href={stagePath(project.id, stage?.key ?? "review")}>
+            Open Project<span className="sr-only"> {title}</span>
+          </Link>
         </Button>
-      )}
+        <Button type="button" size="sm" variant="ghost" onClick={onDelete}>
+          Delete<span className="sr-only"> {title}</span>
+        </Button>
+      </div>
     </article>
   );
 }

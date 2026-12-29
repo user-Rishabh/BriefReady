@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { AnalysisError } from "@/components/workspace/analysis-notice";
+import { AnalysisError } from "@/components/project/analysis-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -10,7 +10,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AnalysisApiError, writeClientMessage } from "@/lib/analysis-api";
-import { isMessageEdited, messageBasis, messageInput } from "@/lib/brief";
+import { isMessageEdited, markCopied, messageBasis, messageInput } from "@/lib/brief";
 import { cn } from "@/lib/utils";
 import type { Brief, MessageLength } from "@/types/brief";
 
@@ -35,7 +35,13 @@ export function ClientMessage({ brief, onChange }: ClientMessageProps) {
   const edited = isMessageEdited(message);
   const outdated = message.basis !== messageBasis(brief, length);
 
-  useEffect(() => () => controllerRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      controllerRef.current?.abort();
+      setBusy(false);
+    },
+    [],
+  );
 
   async function regenerate(reword: boolean) {
     const controller = new AbortController();
@@ -132,7 +138,13 @@ export function ClientMessage({ brief, onChange }: ClientMessageProps) {
         BriefReady never sends messages. Copy it and send it yourself.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <CopyButton label="Copy message" getText={() => message.text} disabled={busy || message.text.trim() === ""} />
+        <CopyButton
+          label="Copy message"
+          variant={brief.copied ? "outline" : "default"}
+          getText={() => message.text}
+          onCopied={() => onChange((current) => markCopied(current, length))}
+          disabled={busy || message.text.trim() === ""}
+        />
         {(outdated || edited || message.source === "ai") && (
           <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => request(false)}>
             {outdated ? "Update message" : "Use standard message"}

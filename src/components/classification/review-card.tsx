@@ -72,7 +72,7 @@ export function ReviewCard({ item, message, dispatch }: ReviewCardProps) {
         </Field>
 
         {quote && (
-          <Field label="In the client's words">
+          <Field label="Original message evidence">
             <SourceQuote message={message} sourceText={quote} />
           </Field>
         )}

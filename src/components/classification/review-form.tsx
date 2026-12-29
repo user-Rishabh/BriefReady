@@ -34,7 +34,7 @@ export function ReviewForm({ itemId, values, onSave, onCancel }: ReviewFormProps
       )}
     >
       <div>
-        <Label htmlFor={`${itemId}-classification`}>Classification</Label>
+        <Label htmlFor={`${itemId}-classification`}>Status</Label>
         <Select id={`${itemId}-classification`} className="mt-2" {...register("classification")}>
           <option value="confirmed">Confirmed</option>
           <option value="unclear">Unclear</option>

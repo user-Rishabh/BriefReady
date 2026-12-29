@@ -27,7 +27,7 @@ export function RequirementItem({ item, message }: RequirementItemProps) {
         />
       </summary>
       <div className="pb-5">
-        <p className="mb-1.5 text-sm font-semibold">In the client&apos;s words</p>
+        <p className="mb-1.5 text-sm font-semibold">Original message evidence</p>
         <SourceQuote message={message} sourceText={item.source_text} />
         {item.notes && (
           <p className="mt-3 leading-relaxed">

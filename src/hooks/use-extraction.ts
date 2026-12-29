@@ -36,12 +36,19 @@ function describeError(error: unknown) {
     : { message: "The analysis failed. Try again.", retryable: true };
 }
 
-/** Runs both analysis steps. onClassified takes over once both have worked. */
+/** Runs both analysis steps. onClassified must leave the page. Until then, the analysis still shows as running. */
 export function useExtraction(onClassified: OnClassified) {
   const [state, setState] = useState<ExtractionState>({ status: "idle" });
   const controllerRef = useRef<AbortController | null>(null);
 
-  useEffect(() => () => controllerRef.current?.abort(), []);
+  // Next.js keeps a page's state after the user leaves it, so a stopped analysis must not stay "loading".
+  useEffect(
+    () => () => {
+      controllerRef.current?.abort();
+      setState({ status: "idle" });
+    },
+    [],
+  );
 
   const startRequest = useCallback(() => {
     controllerRef.current?.abort();
@@ -61,7 +68,6 @@ export function useExtraction(onClassified: OnClassified) {
       try {
         const classified = await classifyRequirements(input.request, result, controller.signal);
         if (controller.signal.aborted) return;
-        setState({ status: "idle" });
         onClassified(input, result, classified);
       } catch (error) {
         if (!controller.signal.aborted) show({ status: "error", ...describeError(error) });

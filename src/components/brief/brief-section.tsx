@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 
-import { EntryRow, responsibilityOptions } from "@/components/brief/entry-row";
+import { EntryRow, OpenPointCopy, responsibilityOptions } from "@/components/brief/entry-row";
 import { RemovedList } from "@/components/brief/removed-list";
 import { TextForm } from "@/components/brief/text-form";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { addEntry, hasSectionEdits, resetSections, setEntryRemoved } from "@/lib/brief";
+import { addEntry, hasSectionEdits, isCopy, resetSections, setEntryRemoved } from "@/lib/brief";
 import type { Brief, BriefSection as SectionKey } from "@/types/brief";
 
 export interface BriefSectionConfig {
@@ -31,9 +31,9 @@ export function BriefSection({ brief, config, onChange }: BriefSectionProps) {
   const entries = brief.entries.filter((entry) => keys.includes(entry.section));
 
   return (
-    <section className="border-t py-6">
+    <section className="py-6">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
-        <h4 className="text-lg font-semibold">{title}</h4>
+        <h3 className="text-lg font-semibold">{title}</h3>
         {hasSectionEdits(brief, keys) && (
           <Button type="button" size="sm" variant="ghost" onClick={() => setResetting(true)}>
             Reset section<span className="sr-only"> {title}</span>
@@ -46,12 +46,12 @@ export function BriefSection({ brief, config, onChange }: BriefSectionProps) {
         if (visible.length === 0 && !group.empty) return null;
         return (
           <div key={group.key} className="mt-3">
-            {group.title && <h5 className="font-semibold">{group.title}</h5>}
+            {group.title && <h4 className="font-semibold">{group.title}</h4>}
             {visible.length > 0 ? (
               <ul className="divide-y">
                 {visible.map((entry) => (
                   <li key={entry.id} className="py-3">
-                    <EntryRow entry={entry} onChange={onChange} />
+                    {isCopy(entry) ? <OpenPointCopy entry={entry} /> : <EntryRow entry={entry} onChange={onChange} />}
                   </li>
                 ))}
               </ul>

@@ -139,6 +139,10 @@ export function deleteProject(id: string) {
   notify();
 }
 
+export function deleteAllProjects() {
+  listProjects().forEach(({ id }) => deleteProject(id));
+}
+
 /** False when the browser refused to save the project. */
 export function isSaved(id: string) {
   return !memory.has(keyOf(id));

@@ -1,6 +1,6 @@
 # BriefReady
 
-Crash-test your client's project request before you build it.
+Turn unclear client requests into clear project briefs.
 
 BriefReady has two parts: a Next.js website and a Python (FastAPI) backend that talks to Gemini.
 Run both, each in its own terminal.
@@ -36,6 +36,14 @@ npm run dev
 The website needs Node.js 20.9 or newer. Its tests need 22.12 or newer.
 
 Open http://localhost:3000
+
+## Pages
+
+- `/` explains the product.
+- `/dashboard`, `/projects`, `/projects/new` and `/settings` are the application.
+- `/projects/<id>/request`, `analysis`, `brief`, `communication` and `review` are the five steps of a project.
+  `src/lib/stages.ts` decides when a step is done. Opening a page never completes it.
+- Old `/workspace` links lead to the matching new page.
 
 ## Tests
 
@@ -77,6 +85,7 @@ Errors look like `{"error": {"code", "message", "retryable"}}`.
 - Phase 2, Requirement Extraction: done
 - Phase 3, Confirmed / Unclear / Missing: built. Run `scripts.evaluate_classification` to measure it with your key.
 - Phase 4, Brief and Client Message: built
+- Phase 4.5, Clearer website structure: built
 - Phase 5: not started
 
 ## Where projects are saved

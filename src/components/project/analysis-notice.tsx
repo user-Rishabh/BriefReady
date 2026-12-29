@@ -9,7 +9,7 @@ interface AnalysisLoadingProps {
 
 export function AnalysisLoading({
   title = "Reading the client's request",
-  description = "Each point is checked against the original wording before it is shown.",
+  description = "Each point is checked against the original wording. Keep this page open until it finishes.",
 }: AnalysisLoadingProps) {
   return (
     <div className="mt-8 flex gap-3 rounded-lg border bg-card p-5">

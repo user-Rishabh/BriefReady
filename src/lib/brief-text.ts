@@ -1,5 +1,6 @@
 import {
   describeStatus,
+  isCopy,
   needsClientApproval,
   projectTitle,
   summarise,
@@ -46,9 +47,14 @@ export function briefAsText(project: ProjectWithBrief) {
   const { brief } = project;
   const { label } = describeStatus(project);
   const block = (title: string, sections: BriefSection[]) => {
-    const lines = brief.entries.filter((entry) => !entry.removed && sections.includes(entry.section)).map(line);
+    const lines = brief.entries
+      .filter((entry) => !entry.removed && !isCopy(entry) && sections.includes(entry.section))
+      .map(line);
     return lines.length > 0 ? `${title}\n${lines.join("\n")}` : "";
   };
+  const undecided = brief.entries.filter(
+    (entry) => !entry.removed && entry.section === "undecided_responsibilities",
+  );
   const unresolved = brief.entries.filter((entry) => !entry.removed && entry.section === "unresolved");
 
   return [
@@ -59,7 +65,7 @@ export function briefAsText(project: ProjectWithBrief) {
     block("PROJECT CONSTRAINTS", ["constraints"]),
     block("CLIENT RESPONSIBILITIES", ["client_responsibilities"]),
     block("DEVELOPER RESPONSIBILITIES", ["developer_responsibilities"]),
-    block("RESPONSIBILITIES NOT YET DECIDED", ["undecided_responsibilities"]),
+    undecided.length > 0 ? `RESPONSIBILITIES NOT YET DECIDED\n${undecided.map(line).join("\n")}` : "",
     unresolved.length > 0
       ? `UNRESOLVED\n${unresolved
           .map((entry) => `${line(entry)}\n  Why: ${entry.reason}${entry.question ? `\n  Ask: ${entry.question}` : ""}`)

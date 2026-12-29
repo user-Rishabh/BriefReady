@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import "@fontsource-variable/schibsted-grotesk";
 import "./globals.css";
 
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: {
-    default: `${siteConfig.name}: ${siteConfig.tagline}`,
+    default: `${siteConfig.name}: ${siteConfig.headline}`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -24,11 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

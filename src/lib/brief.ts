@@ -22,6 +22,11 @@ export const RESPONSIBILITY_SECTIONS = [
 
 const CONCISE_QUESTIONS = 5;
 
+/** An open point can also be listed beside related information, under the same id with a suffix. */
+const COPY_SUFFIX = /-(?:responsibility|constraint|overview)$/;
+const baseId = (id: string) => id.replace(COPY_SUFFIX, "");
+export const isCopy = (entry: BriefEntry) => entry.status !== "confirmed" && COPY_SUFFIX.test(entry.id);
+
 // From the review to the brief
 
 /** The latest reviewed points, with the user's changes. Removed suggestions are left out. */
@@ -174,6 +179,7 @@ export function mergeBrief(old: Brief, generated: GeneratedBrief, basis: string)
           0,
       ),
     messages: { concise: keepMessage("concise"), detailed: keepMessage("detailed") },
+    copied: old.copied,
     approval: null,
     approvalRemoved: old.approvalRemoved || old.approval !== null,
   };
@@ -217,6 +223,7 @@ export function replaceBrief(old: Brief, generated: GeneratedBrief, basis: strin
   return {
     ...fresh,
     deliverables: fresh.deliverables.map((item) => ({ ...item, done: done.has(item.id) })),
+    copied: old.copied,
     approvalRemoved: old.approvalRemoved || old.approval !== null,
   };
 }
@@ -258,7 +265,10 @@ export function editEntry(brief: Brief, id: string, text: string, section?: Brie
   return {
     ...brief,
     entries: brief.entries.map((entry) =>
-      entry.id === id
+      // A copy of an open point always shows the same words.
+      isCopy(entry) && baseId(entry.id) === id
+        ? { ...entry, text }
+        : entry.id === id
         ? {
             ...entry,
             text,
@@ -277,7 +287,9 @@ export function undoEntry(brief: Brief, id: string): Brief {
   return {
     ...brief,
     entries: brief.entries.map((entry) =>
-      entry.id === id && entry.generated ? { ...entry, ...entry.generated } : entry,
+      entry.generated && (entry.id === id || (isCopy(entry) && baseId(entry.id) === id))
+        ? { ...entry, ...entry.generated }
+        : entry,
     ),
   };
 }
@@ -295,10 +307,8 @@ export function setEntryRemoved(brief: Brief, id: string, removed: boolean): Bri
       deliverables: brief.deliverables.filter((item) => item.entry_id !== id),
     };
   }
-  // An open point can also appear beside related information, under the same id with a suffix.
-  const base = id.replace(/-(?:responsibility|constraint|overview)$/, "");
   const same = (entryId: string) =>
-    entryId === id || (target.status !== "confirmed" && entryId.replace(/-(?:responsibility|constraint|overview)$/, "") === base);
+    entryId === id || (target.status !== "confirmed" && baseId(entryId) === baseId(id));
   return {
     ...brief,
     entries: brief.entries.map((entry) => (same(entry.id) ? { ...entry, removed } : entry)),
@@ -408,6 +418,14 @@ export function moveQuestion(brief: Brief, id: string, step: -1 | 1): Brief {
   return { ...brief, questions };
 }
 
+export function markChecked(brief: Brief): Brief {
+  return { ...brief, checkedAt: new Date().toISOString() };
+}
+
+export function markCopied(brief: Brief, length: MessageLength): Brief {
+  return { ...brief, copied: { at: new Date().toISOString(), length, basis: messageBasis(brief, length) } };
+}
+
 export function approve(project: Project): Project {
   if (!project.brief || isOutdated(project)) return project;
   const open = summarise(project.brief).open;
@@ -490,7 +508,15 @@ export function messageBasis(brief: MessageSource, length: MessageLength) {
   return JSON.stringify([understood, length === "concise" ? questions.slice(0, CONCISE_QUESTIONS) : questions]);
 }
 
+export function projectType(project: Project) {
+  return project.extraction.project_overview.find(({ category }) => category === "project_type")?.requirement;
+}
+
 export function projectTitle(project: Project) {
-  const type = project.extraction.project_overview.find(({ category }) => category === "project_type");
-  return project.brief?.title.trim() || project.name.trim() || type?.requirement || "Untitled project";
+  return project.brief?.title.trim() || project.name.trim() || projectType(project) || "Untitled project";
+}
+
+/** The project and its brief share one name. */
+export function renameProject(project: Project, name: string): Project {
+  return changeContent({ ...project, name }, (brief) => ({ ...brief, title: name }));
 }

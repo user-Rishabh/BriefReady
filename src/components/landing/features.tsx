@@ -1,72 +1,51 @@
-import {
-  FileCheck2,
-  GitCompareArrows,
-  Highlighter,
-  ListChecks,
-  MessageCircleQuestion,
-  SquareDashed,
-} from "lucide-react";
-
-import { Badge } from "@/components/ui/badge";
+import { FileCheck2, Highlighter, ListChecks, MessageCircleQuestion, Quote, SearchCheck } from "lucide-react";
 
 const features = [
   {
     name: "Requirement Analysis",
-    description: "Finds each deliverable, feature, limit, date and responsibility in the request.",
-    Icon: ListChecks,
-    available: true,
+    description: "Finds the pages, features, dates, limits and responsibilities in a message.",
+    Icon: SearchCheck,
   },
   {
-    name: "Confirmed / Unclear / Missing Classification",
-    description: "Sorts every point by what the client actually said, with their words as proof.",
+    name: "Confirmed, Unclear or Missing",
+    description: "Sorts each point by what the client actually said. Nothing unclear is treated as agreed.",
     Icon: Highlighter,
-    available: true,
   },
   {
-    name: "Interpretation Collision Lab",
-    description: "Compares three independent readings of a request and shows where they disagree.",
-    Icon: GitCompareArrows,
+    name: "Original Message Evidence",
+    description: "Shows the client's exact words beside each point they wrote, so you can check it.",
+    Icon: Quote,
   },
   {
-    name: "Website with Holes",
-    description: "Draws the website from confirmed details only and leaves everything else empty.",
-    Icon: SquareDashed,
-  },
-  {
-    name: "Client Clarification",
-    description: "Turns the most important gaps into a short message you can send to the client.",
-    Icon: MessageCircleQuestion,
-    available: true,
-  },
-  {
-    name: "Final Project Brief",
-    description: "Gathers what is agreed, what is excluded and what is still to be confirmed.",
+    name: "Project Brief",
+    description: "Puts the scope, limits, responsibilities and open points in one place you can edit.",
     Icon: FileCheck2,
-    available: true,
+  },
+  {
+    name: "Project Deliverables",
+    description: "Lists the confirmed work as a checklist. Unclear work waits for an answer.",
+    Icon: ListChecks,
+  },
+  {
+    name: "Client Communication",
+    description: "Turns the open points into questions and a short or detailed message for your client.",
+    Icon: MessageCircleQuestion,
   },
 ];
 
 export function Features() {
   return (
-    <section id="features" className="border-t">
-      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Features</h2>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          BriefReady is being built in stages. The features marked Available are ready to use in
-          the workspace. The features marked Planned are not.
-        </p>
-        <ul className="mt-10">
-          {features.map(({ name, description, Icon, available }) => (
-            <li
-              key={name}
-              className="grid gap-x-8 gap-y-2 border-t py-6 md:grid-cols-[4fr_5fr_auto] md:items-center"
-            >
-              <h3 className="flex items-start gap-3 text-lg leading-snug font-semibold">
-                <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-                {name}
-              </h3>
-              <p className="leading-relaxed text-muted-foreground">{description}</p>
-              <Badge variant={available ? "neutral" : "outline"}>{available ? "Available" : "Planned"}</Badge>
+    <section id="features" aria-labelledby="features-heading" className="border-t bg-card">
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+        <h2 id="features-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
+          Features
+        </h2>
+        <ul className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map(({ name, description, Icon }) => (
+            <li key={name}>
+              <Icon aria-hidden="true" className="size-6" />
+              <h3 className="mt-3 text-lg font-semibold">{name}</h3>
+              <p className="mt-1.5 leading-relaxed text-muted-foreground">{description}</p>
             </li>
           ))}
         </ul>

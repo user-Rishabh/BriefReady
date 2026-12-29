@@ -1,49 +1,37 @@
 const steps = [
   {
-    title: "Paste the client request",
-    description: "Copy the message from email, WhatsApp or anywhere else. The original wording stays visible.",
+    title: "Submit the client request",
+    description: "Paste the message from email, WhatsApp or anywhere else. The original wording is kept.",
   },
   {
-    title: "Extract project requirements",
-    description: "Pages, features, dates, limits and responsibilities are pulled out as separate points.",
+    title: "Review what is clear and unclear",
+    description: "Each point is marked Confirmed, Unclear or Missing. You check it and correct it.",
   },
   {
-    title: "Identify confirmed, unclear and missing information",
-    description: "Confirmed and unclear points quote the client's exact words. Missing points show what nobody mentioned.",
+    title: "Prepare the project brief",
+    description: "Confirmed points become the scope and the deliverables. Open points stay visibly open.",
   },
   {
-    title: "Compare independent interpretations",
-    description: "Three separate readings of the same request show where people would build different things.",
-  },
-  {
-    title: "Resolve gaps and prepare the final brief",
-    description: "Send the client a short list of questions, add their answers and finish with a brief you can both use.",
+    title: "Clarify details with the client",
+    description: "Copy a ready message with your questions, send it yourself and approve the brief when it is right.",
   },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="border-t bg-card">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[4fr_7fr] lg:gap-16 lg:py-28">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">How it works</h2>
-          <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
-            From a messy message to a clear agreement, without hidden guesses.
-          </p>
-        </div>
-        <ol>
+    <section id="how-it-works" aria-labelledby="how-heading" className="border-t">
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+        <h2 id="how-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
+          How it works
+        </h2>
+        <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => (
-            <li
-              key={step.title}
-              className="grid grid-cols-[2.5rem_1fr] border-t py-6 first:border-t-0 first:pt-0 sm:grid-cols-[4rem_1fr]"
-            >
-              <span aria-hidden="true" className="text-2xl leading-tight font-bold tabular-nums">
+            <li key={step.title} className="border-t border-foreground pt-4">
+              <span aria-hidden="true" className="text-2xl font-bold">
                 {index + 1}
               </span>
-              <div>
-                <h3 className="text-xl leading-snug font-semibold">{step.title}</h3>
-                <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">{step.description}</p>
-              </div>
+              <h3 className="mt-2 text-lg leading-snug font-semibold">{step.title}</h3>
+              <p className="mt-2 leading-relaxed text-muted-foreground">{step.description}</p>
             </li>
           ))}
         </ol>

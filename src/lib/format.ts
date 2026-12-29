@@ -4,3 +4,7 @@ export function formatCategory(category: string) {
   const words = category.replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+const dateTimeFormatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+export const formatDateTime = (iso: string) => dateTimeFormatter.format(new Date(iso));

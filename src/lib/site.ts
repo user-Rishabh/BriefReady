@@ -2,14 +2,16 @@ import type { NavItem } from "@/types/navigation";
 
 export const siteConfig = {
   name: "BriefReady",
-  tagline: "Crash-test your client's project request before you build it.",
+  headline: "Turn unclear client requests into clear project briefs.",
   description:
-    "Turn vague client messages into clear, validated project briefs before development begins.",
+    "Understand what your client actually wants, identify missing details and prepare a project scope before development begins.",
 };
 
-export const navItems: NavItem[] = [
+export const siteNav: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "Features", href: "/#features" },
-  { label: "Dashboard", href: "/dashboard" },
 ];
+
+export const NEW_ANALYSIS_PATH = "/projects/new";
+export const PROJECTS_PATH = "/projects";

@@ -1,29 +1,46 @@
 import Link from "next/link";
 
-import { BriefPreview } from "@/components/landing/brief-preview";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { NEW_ANALYSIS_PATH, siteConfig } from "@/lib/site";
+
+/** Written by hand from the example request. */
+const results = [
+  { status: "confirmed", quote: "Home, menu and contact page", text: "Three named pages. Safe to build." },
+  { status: "unclear", quote: "People should be able to order cakes", text: "By form, WhatsApp or online payment?" },
+  { status: "missing", quote: null, text: "Nobody said who writes the page text." },
+] as const;
 
 export function Hero() {
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-12 pb-20 sm:px-8 sm:pt-20 lg:pb-28">
-      <h1 className="max-w-4xl text-[2.5rem] leading-[1.05] font-bold tracking-[-0.03em] sm:text-6xl lg:text-7xl">
-        Crash-test your project request before you build it.
-      </h1>
-      <div className="mt-7 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
-        <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          Turn vague client messages into clear, validated project briefs. Identify missing
-          requirements, expose conflicting interpretations and get clarity before development begins.
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+    <section className="mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-16 sm:px-8 sm:pt-20 lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-16 lg:pb-24">
+      <div>
+        <h1 className="text-[2.5rem] leading-[1.05] font-bold tracking-[-0.03em] sm:text-6xl">
+          {siteConfig.headline}
+        </h1>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{siteConfig.description}</p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button asChild size="lg">
-            <Link href="/workspace">Analyse a Request</Link>
+            <Link href={NEW_ANALYSIS_PATH}>Analyse a Client Request</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/#how-it-works">Explore How It Works</Link>
+            <Link href="/#how-it-works">See How It Works</Link>
           </Button>
         </div>
       </div>
-      <BriefPreview />
+      <ul aria-label="Example of an analysed request" className="divide-y rounded-lg border border-input bg-card px-5 sm:px-6">
+        {results.map(({ status, quote, text }) => (
+          <li key={status} className="py-5">
+            <StatusBadge status={status} />
+            {quote && (
+              <p className="mt-3 text-lg leading-relaxed">
+                <mark className="rounded-sm bg-highlight box-decoration-clone px-1 text-foreground">“{quote}”</mark>
+              </p>
+            )}
+            <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

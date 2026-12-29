@@ -29,7 +29,7 @@ export function ExtractionResults({ message, result }: ExtractionResultsProps) {
           )}
         </section>
       ))}
-      <WarningList title="Extraction warnings" warnings={result.extraction_warnings} />
+      <WarningList title="Left out by automatic checks" warnings={result.extraction_warnings} />
     </>
   );
 }

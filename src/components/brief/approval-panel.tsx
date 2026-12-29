@@ -1,10 +1,12 @@
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { approve, describeStatus, isOutdated, withdrawApproval } from "@/lib/brief";
 import { COMMITMENT_WARNING } from "@/lib/brief-text";
+import { formatDateTime } from "@/lib/format";
+import { stagePath } from "@/lib/stages";
 import type { Brief } from "@/types/brief";
 import type { Project } from "@/types/project";
-
-const dateFormatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 interface ApprovalPanelProps {
   project: Project & { brief: Brief };
@@ -34,7 +36,7 @@ export function ApprovalPanel({ project, onChange }: ApprovalPanelProps) {
       </div>
       {approval ? (
         <p className="mt-1 text-muted-foreground">
-          {dateFormatter.format(new Date(approval.at))}. This is your approval, not the client&apos;s.{" "}
+          {formatDateTime(approval.at)}. This is your approval, not the client&apos;s.{" "}
           {!final && COMMITMENT_WARNING}
         </p>
       ) : (
@@ -56,7 +58,7 @@ export function ApprovalPanel({ project, onChange }: ApprovalPanelProps) {
         )}
         {open > 0 && (
           <Button asChild variant="ghost" size={approval ? "sm" : "default"}>
-            <a href="#questions">Go to open questions</a>
+            <Link href={stagePath(project.id, "communication")}>Go to open questions</Link>
           </Button>
         )}
       </div>

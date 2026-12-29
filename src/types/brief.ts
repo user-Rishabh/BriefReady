@@ -113,6 +113,10 @@ export interface Brief {
   questions: BriefQuestion[];
   messages: Record<MessageLength, BriefMessage>;
   approval: { at: string; open: number } | null;
+  /** Set when the user has read the brief and moved on. A new or updated brief has to be read again. */
+  checkedAt?: string;
+  /** The client message that was last copied, and what it was made from. */
+  copied?: { at: string; length: MessageLength; basis: string };
   /** True after a change has undone an approval, until the next approval. */
   approvalRemoved: boolean;
 }

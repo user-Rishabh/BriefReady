@@ -1,15 +1,5 @@
-"use client";
-
-import { useId } from "react";
-
 import { BriefSection, type BriefSectionConfig } from "@/components/brief/brief-section";
-import { CopyButton } from "@/components/ui/copy-button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { briefAsText, finalNotes } from "@/lib/brief-text";
 import type { Brief } from "@/types/brief";
-import type { Project } from "@/types/project";
 
 const sections: BriefSectionConfig[] = [
   {
@@ -46,60 +36,16 @@ const sections: BriefSectionConfig[] = [
 ];
 
 interface BriefDocumentProps {
-  project: Project & { brief: Brief };
+  brief: Brief;
   onChange: (change: (brief: Brief) => Brief) => void;
 }
 
-export function BriefDocument({ project, onChange }: BriefDocumentProps) {
-  const id = useId();
-  const { brief } = project;
-
+export function BriefDocument({ brief, onChange }: BriefDocumentProps) {
   return (
-    <div className="mt-6 rounded-lg border bg-card px-4 pt-5 pb-2 sm:px-6">
-      <div className="pb-6">
-        <Label htmlFor={`${id}-title`}>Project title</Label>
-        <Input
-          id={`${id}-title`}
-          autoComplete="off"
-          maxLength={80}
-          value={brief.title}
-          onChange={(event) => {
-            const title = event.target.value;
-            onChange((current) => ({ ...current, title }));
-          }}
-          className="mt-2 font-semibold"
-        />
-      </div>
-
+    <div className="mt-6 divide-y rounded-lg border bg-card px-4 sm:px-6">
       {sections.map((config) => (
         <BriefSection key={config.title} brief={brief} config={config} onChange={onChange} />
       ))}
-
-      <section className="border-t py-6">
-        <h4 className="text-lg font-semibold">Final notes</h4>
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 leading-relaxed text-muted-foreground">
-          {finalNotes(project).map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
-        <Label htmlFor={`${id}-notes`} className="mt-5 block">
-          Your notes
-        </Label>
-        <Textarea
-          id={`${id}-notes`}
-          rows={3}
-          maxLength={2000}
-          value={brief.notes}
-          onChange={(event) => {
-            const notes = event.target.value;
-            onChange((current) => ({ ...current, notes }));
-          }}
-          className="mt-2"
-        />
-        <div className="mt-4">
-          <CopyButton label="Copy brief" getText={() => briefAsText(project)} />
-        </div>
-      </section>
     </div>
   );
 }

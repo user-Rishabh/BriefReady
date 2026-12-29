@@ -17,6 +17,24 @@ export class AnalysisApiError extends Error {
   }
 }
 
+export interface ServiceHealth {
+  /** False when the backend has no AI key. */
+  aiConfigured: boolean;
+}
+
+/** Resolves to null when the backend cannot be reached. */
+export async function checkService(signal: AbortSignal): Promise<ServiceHealth | null> {
+  try {
+    const response = await fetch(`${API_URL}/health`, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+    });
+    const data = (await response.json()) as { ai_configured?: unknown };
+    return response.ok ? { aiConfigured: data.ai_configured === true } : null;
+  } catch {
+    return null;
+  }
+}
+
 function isExtractionResult(data: unknown): data is ExtractionResult {
   if (typeof data !== "object" || data === null) return false;
   const record = data as Record<string, unknown>;

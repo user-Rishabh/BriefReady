@@ -1,7 +1,7 @@
 "use client";
 
 import { ReviewCard } from "@/components/classification/review-card";
-import { StatusBadge } from "@/components/landing/status-badge";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { WarningList } from "@/components/results/warning-list";
 import { Button } from "@/components/ui/button";
 import { currentValues, type ReviewAction, type ReviewItem } from "@/lib/review";
@@ -59,13 +59,10 @@ export function ClassificationReview({ message, result, items, dispatch }: Class
       </ul>
       {needsReview > 0 && (
         <p className="mt-3 text-unclear">
-          {needsReview === 1 ? "1 point needs" : `${needsReview} points need`} your review, because a
-          rule did not accept the AI&apos;s answer.
+          {needsReview === 1 ? "1 point needs" : `${needsReview} points need`} your review, because an
+          automatic check did not accept the AI&apos;s answer.
         </p>
       )}
-      <p className="mt-3 text-muted-foreground">
-        Your changes are saved in this browser.
-      </p>
 
       {sections.map(({ status, description, empty }) => {
         const group = withStatus(status);
@@ -113,7 +110,7 @@ export function ClassificationReview({ message, result, items, dispatch }: Class
         );
       })}
 
-      <WarningList title="What the rules changed" warnings={result.validation_warnings} />
+      <WarningList title="Corrected by automatic checks" warnings={result.validation_warnings} />
     </>
   );
 }

@@ -9,13 +9,32 @@ import { Button } from "@/components/ui/button";
 import { canRemove, editEntry, isEntryEdited, isResponsibility, setEntryRemoved, undoEntry } from "@/lib/brief";
 import { statusLabels } from "@/lib/brief-text";
 import { formatCategory } from "@/lib/format";
-import type { Brief, BriefEntry, BriefSection } from "@/types/brief";
+import type { Brief, BriefEntry, BriefSection, EntryStatus } from "@/types/brief";
 
 export const responsibilityOptions: { value: BriefSection; label: string }[] = [
   { value: "client_responsibilities", label: "Client" },
   { value: "developer_responsibilities", label: "Developer" },
   { value: "undecided_responsibilities", label: "Not yet decided" },
 ];
+
+function OpenBadge({ status }: { status: Exclude<EntryStatus, "confirmed"> }) {
+  return (
+    <Badge variant={status === "to_be_confirmed" ? "unclear" : "missing"}>
+      {status === "to_be_confirmed" ? <CircleHelp aria-hidden="true" /> : <CircleDashed aria-hidden="true" />}
+      {statusLabels[status]}
+    </Badge>
+  );
+}
+
+/** A short pointer to an open point. Its details, and the way to edit it, are under Unresolved requirements. */
+export function OpenPointCopy({ entry }: { entry: BriefEntry }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+      <p className="min-w-0 break-words">{entry.text}</p>
+      {entry.status !== "confirmed" && <OpenBadge status={entry.status} />}
+    </div>
+  );
+}
 
 interface EntryRowProps {
   entry: BriefEntry;
@@ -77,12 +96,7 @@ export function EntryRow({ entry, onChange }: EntryRowProps) {
           </p>
         )}
         <div className="mt-1.5 flex flex-wrap gap-2 empty:hidden">
-          {!confirmed && (
-            <Badge variant={status === "to_be_confirmed" ? "unclear" : "missing"}>
-              {status === "to_be_confirmed" ? <CircleHelp aria-hidden="true" /> : <CircleDashed aria-hidden="true" />}
-              {statusLabels[status]}
-            </Badge>
-          )}
+          {status !== "confirmed" && <OpenBadge status={status} />}
           {entry.confirmed_by_user && (
             <Badge>
               <UserCheck aria-hidden="true" />

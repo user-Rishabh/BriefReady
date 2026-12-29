@@ -8,10 +8,13 @@ import { Button } from "@/components/ui/button";
 interface CopyButtonProps {
   label: string;
   getText: () => string;
+  /** Runs only when the text has reached the clipboard. */
+  onCopied?: () => void;
+  variant?: "default" | "outline";
   disabled?: boolean;
 }
 
-export function CopyButton({ label, getText, disabled }: CopyButtonProps) {
+export function CopyButton({ label, getText, onCopied, variant = "outline", disabled }: CopyButtonProps) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -24,13 +27,14 @@ export function CopyButton({ label, getText, disabled }: CopyButtonProps) {
     try {
       await navigator.clipboard.writeText(getText());
       setState("copied");
+      onCopied?.();
     } catch {
       setState("failed");
     }
   }
 
   return (
-    <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={() => void copy()}>
+    <Button type="button" size="sm" variant={variant} disabled={disabled} onClick={() => void copy()}>
       {state === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
       <span aria-live="polite">
         {state === "copied" ? "Copied" : state === "failed" ? "Copying was blocked by the browser" : label}
