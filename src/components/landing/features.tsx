@@ -14,6 +14,7 @@ const features = [
     name: "Requirement Analysis",
     description: "Finds each deliverable, feature, limit, date and responsibility in the request.",
     Icon: ListChecks,
+    available: true,
   },
   {
     name: "Confirmed / Unclear / Missing Classification",
@@ -48,11 +49,11 @@ export function Features() {
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Features</h2>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          BriefReady is being built in stages. You can open the workspace and enter a request today.
-          The features below are planned and not available yet.
+          BriefReady is being built in stages. Requirement Analysis is ready to use in the workspace.
+          The features marked Planned are not available yet.
         </p>
         <ul className="mt-10">
-          {features.map(({ name, description, Icon }) => (
+          {features.map(({ name, description, Icon, available }) => (
             <li
               key={name}
               className="grid gap-x-8 gap-y-2 border-t py-6 md:grid-cols-[4fr_5fr_auto] md:items-center"
@@ -62,7 +63,7 @@ export function Features() {
                 {name}
               </h3>
               <p className="leading-relaxed text-muted-foreground">{description}</p>
-              <Badge variant="outline">Planned</Badge>
+              <Badge variant={available ? "neutral" : "outline"}>{available ? "Available" : "Planned"}</Badge>
             </li>
           ))}
         </ul>
