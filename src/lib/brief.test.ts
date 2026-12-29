@@ -215,7 +215,7 @@ describe("open points stay visible", () => {
     const copy = briefAsText(project());
     expect(copy).toContain("Bakery\nPreliminary brief");
     expect(copy).toContain("Home page (client wrote: “home page”)");
-    expect(copy).toContain("Cake ordering [To be confirmed]");
+    expect(copy).toContain("Cake ordering [Unclear]");
     expect(copy).toContain(COMMITMENT_WARNING);
     expect(copy.split("UNRESOLVED")[0].split("CONFIRMED SCOPE")[1].split("\n\n")[0]).not.toContain("Cake");
   });

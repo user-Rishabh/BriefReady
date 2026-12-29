@@ -13,12 +13,12 @@ import type { Brief, BriefEntry, BriefSection } from "@/types/brief";
 import type { Project } from "@/types/project";
 
 export const COMMITMENT_WARNING =
-  "Items under “To Be Confirmed” and “Not Yet Specified” are not final project commitments.";
+  "Unclear and missing points are not final project commitments.";
 
 export const statusLabels = {
   confirmed: "Confirmed",
-  to_be_confirmed: "To be confirmed",
-  not_specified: "Not yet specified",
+  to_be_confirmed: "Unclear",
+  not_specified: "Missing",
 } as const;
 
 type ProjectWithBrief = Project & { brief: Brief };

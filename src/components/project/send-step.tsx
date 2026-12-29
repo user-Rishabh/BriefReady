@@ -152,9 +152,9 @@ function ApprovalActions({ project }: { project: ProjectWithBrief }) {
           onClose={() => setConfirming(false)}
         >
           <ul className="list-disc pl-5 text-foreground">
-            <li>{included.length} included</li>
-            <li>{toBeConfirmed.length} to be confirmed</li>
-            <li>{notSpecified.length} not yet specified</li>
+            <li>{included.length} confirmed</li>
+            <li>{toBeConfirmed.length} unclear</li>
+            <li>{notSpecified.length} missing</li>
           </ul>
           {open > 0 && <p>{COMMITMENT_WARNING} Approving the brief does not settle them.</p>}
           <p>This is your approval, not the client&apos;s. Any later change to the brief removes it.</p>
