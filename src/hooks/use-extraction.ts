@@ -22,8 +22,13 @@ export type ExtractionState =
 
 export type ClassificationState =
   | { status: "loading" }
-  | { status: "error"; message: string; retryable: boolean }
-  | { status: "success"; result: ClassificationResult };
+  | { status: "error"; message: string; retryable: boolean };
+
+type OnClassified = (
+  input: AnalysedRequest,
+  extraction: ExtractionResult,
+  classification: ClassificationResult,
+) => void;
 
 function describeError(error: unknown) {
   return error instanceof AnalysisApiError
@@ -31,7 +36,8 @@ function describeError(error: unknown) {
     : { message: "The analysis failed. Try again.", retryable: true };
 }
 
-export function useExtraction() {
+/** Runs both analysis steps. onClassified takes over once both have worked. */
+export function useExtraction(onClassified: OnClassified) {
   const [state, setState] = useState<ExtractionState>({ status: "idle" });
   const controllerRef = useRef<AbortController | null>(null);
 
@@ -54,12 +60,14 @@ export function useExtraction() {
 
       try {
         const classified = await classifyRequirements(input.request, result, controller.signal);
-        if (!controller.signal.aborted) show({ status: "success", result: classified });
+        if (controller.signal.aborted) return;
+        setState({ status: "idle" });
+        onClassified(input, result, classified);
       } catch (error) {
         if (!controller.signal.aborted) show({ status: "error", ...describeError(error) });
       }
     },
-    [startRequest],
+    [onClassified, startRequest],
   );
 
   const analyse = useCallback(async (input: AnalysedRequest) => {

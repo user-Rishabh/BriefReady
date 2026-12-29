@@ -1,6 +1,6 @@
 "use client";
 
-import { type Dispatch, useState } from "react";
+import { useState } from "react";
 import { ChevronDown, PencilLine, TriangleAlert } from "lucide-react";
 
 import { ReviewForm } from "@/components/classification/review-form";
@@ -20,7 +20,7 @@ const cardStyles = {
 interface ReviewCardProps {
   item: ReviewItem;
   message: string;
-  dispatch: Dispatch<ReviewAction>;
+  dispatch: (action: ReviewAction) => void;
 }
 
 export function ReviewCard({ item, message, dispatch }: ReviewCardProps) {

@@ -1,12 +1,10 @@
 "use client";
 
-import { useReducer } from "react";
-
 import { ReviewCard } from "@/components/classification/review-card";
 import { StatusBadge } from "@/components/landing/status-badge";
 import { WarningList } from "@/components/results/warning-list";
 import { Button } from "@/components/ui/button";
-import { currentValues, reviewReducer, startReview } from "@/lib/review";
+import { currentValues, type ReviewAction, type ReviewItem } from "@/lib/review";
 import type { ClassificationResult } from "@/types/classification";
 import type { RequirementStatus } from "@/types/requirement";
 
@@ -31,10 +29,11 @@ const sections: { status: RequirementStatus; description: string; empty: string 
 interface ClassificationReviewProps {
   message: string;
   result: ClassificationResult;
+  items: ReviewItem[];
+  dispatch: (action: ReviewAction) => void;
 }
 
-export function ClassificationReview({ message, result }: ClassificationReviewProps) {
-  const [items, dispatch] = useReducer(reviewReducer, result, startReview);
+export function ClassificationReview({ message, result, items, dispatch }: ClassificationReviewProps) {
   const visible = items.filter((item) => !item.removed);
   const removed = items.filter((item) => item.removed);
   const withStatus = (status: RequirementStatus) =>
@@ -65,7 +64,7 @@ export function ClassificationReview({ message, result }: ClassificationReviewPr
         </p>
       )}
       <p className="mt-3 text-muted-foreground">
-        Your changes stay on this page until you analyse again or refresh.
+        Your changes are saved in this browser.
       </p>
 
       {sections.map(({ status, description, empty }) => {

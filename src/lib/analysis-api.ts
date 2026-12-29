@@ -1,3 +1,4 @@
+import type { GeneratedBrief, MessageInput, MessageLength, MessageResult, ReviewedItem } from "@/types/brief";
 import type { ClassificationResult } from "@/types/classification";
 import { extractionSections, type ExtractionResult } from "@/types/extraction";
 
@@ -31,6 +32,20 @@ function isClassificationResult(data: unknown): data is ClassificationResult {
   return ["confirmed", "unclear", "missing", "clarification_questions", "validation_warnings"].every(
     (key) => Array.isArray(record[key]),
   );
+}
+
+function isGeneratedBrief(data: unknown): data is GeneratedBrief {
+  if (typeof data !== "object" || data === null) return false;
+  const record = data as Record<string, unknown>;
+  return (
+    typeof record.title === "string" &&
+    typeof record.messages === "object" &&
+    ["entries", "deliverables", "waiting_deliverables", "questions"].every((key) => Array.isArray(record[key]))
+  );
+}
+
+function isMessageResult(data: unknown): data is MessageResult {
+  return typeof (data as MessageResult | null)?.message === "string";
 }
 
 function toApiError(data: unknown): AnalysisApiError {
@@ -87,4 +102,24 @@ export function classifyRequirements(
   signal: AbortSignal,
 ) {
   return post("/api/analysis/classify", { request, extraction }, isClassificationResult, signal);
+}
+
+/** Builds a brief from the reviewed points. The backend does not use AI for this. */
+export function generateBrief(
+  request: string,
+  projectName: string,
+  items: ReviewedItem[],
+  signal: AbortSignal,
+) {
+  return post("/api/brief/generate", { request, project_name: projectName, items }, isGeneratedBrief, signal);
+}
+
+/** Builds the client message again. AI is used only when reword is true. */
+export function writeClientMessage(
+  input: MessageInput,
+  length: MessageLength,
+  reword: boolean,
+  signal: AbortSignal,
+) {
+  return post("/api/brief/message", { ...input, length, reword }, isMessageResult, signal);
 }

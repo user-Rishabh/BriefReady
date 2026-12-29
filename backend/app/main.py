@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import analysis
+from app.api.routes import analysis, brief
 from app.core.config import get_settings
 from app.core.errors import AnalysisError
 
@@ -14,7 +14,7 @@ logger = logging.getLogger("briefready")
 # Enough for the longest message together with its extracted points.
 MAX_BODY_BYTES = 256 * 1024
 
-app = FastAPI(title="BriefReady API", version="0.3.0")
+app = FastAPI(title="BriefReady API", version="0.4.0")
 
 
 @app.middleware("http")
@@ -61,3 +61,4 @@ async def health() -> dict:
 
 
 app.include_router(analysis.router)
+app.include_router(brief.router)

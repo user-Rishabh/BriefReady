@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from app.schemas.classification import (
     MAX_MISSING,
+    NOT_MENTIONED,
     ClassificationResponse,
     ClassificationSummary,
     ClassifiedItem,
@@ -222,7 +223,7 @@ class _Review:
                 ClassifiedItem(
                     id=f"missing-{count}",
                     title=title,
-                    description="The client has not mentioned this.",
+                    description=NOT_MENTIONED,
                     category=draft.area,
                     classification="missing",
                     source_text=None,

@@ -11,6 +11,9 @@ from app.schemas.requirements import SECTION_CATEGORIES, Category, ExtractedItem
 MAX_POINTS = 120
 MAX_MISSING = 6
 
+# The description of every missing item, until the user writes a better one.
+NOT_MENTIONED = "The client has not mentioned this."
+
 Classification = Literal["confirmed", "unclear", "missing"]
 Confidence = Literal["high", "medium", "low"]
 

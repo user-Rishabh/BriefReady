@@ -33,9 +33,13 @@ npm install
 npm run dev
 ```
 
+The website needs Node.js 20.9 or newer. Its tests need 22.12 or newer.
+
 Open http://localhost:3000
 
 ## Tests
+
+For the website, from the main folder: `npm test`. For the backend:
 
 ```powershell
 cd backend
@@ -59,6 +63,10 @@ If Gemini is busy, the backend tries again once, then uses `GEMINI_FALLBACK_MODE
 - `POST /api/analysis/extract` with `{"request": "..."}` returns the extracted requirements.
 - `POST /api/analysis/classify` with `{"request": "...", "extraction": {...}}` sorts those points into
   Confirmed and Unclear, and suggests what is Missing.
+- `POST /api/brief/generate` with `{"request", "project_name", "items"}` arranges the reviewed points into a
+  brief, checklist, questions and standard messages. It does not use AI.
+- `POST /api/brief/message` with `{"understood", "questions", "length", "reword"}` makes the client message again.
+  It uses AI only when `reword` is true.
 - `GET /health` says whether the backend is running and has a key.
 
 Errors look like `{"error": {"code", "message", "retryable"}}`.
@@ -68,6 +76,11 @@ Errors look like `{"error": {"code", "message", "retryable"}}`.
 - Phase 1, Foundation & UI: done
 - Phase 2, Requirement Extraction: done
 - Phase 3, Confirmed / Unclear / Missing: built. Run `scripts.evaluate_classification` to measure it with your key.
-- Phase 4: not started
+- Phase 4, Brief and Client Message: built
+- Phase 5: not started
 
-There is no login, database or project saving yet.
+## Where projects are saved
+
+Each project is saved in the browser under its own key, `briefready:project:<id>`. It holds the client's
+message, the review, the brief and the client message, so deleting a project removes all of it. Projects stay
+on that computer and browser, and clearing the browser data removes them. There is no login or database.

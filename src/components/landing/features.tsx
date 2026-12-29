@@ -36,11 +36,13 @@ const features = [
     name: "Client Clarification",
     description: "Turns the most important gaps into a short message you can send to the client.",
     Icon: MessageCircleQuestion,
+    available: true,
   },
   {
     name: "Final Project Brief",
     description: "Gathers what is agreed, what is excluded and what is still to be confirmed.",
     Icon: FileCheck2,
+    available: true,
   },
 ];
 
