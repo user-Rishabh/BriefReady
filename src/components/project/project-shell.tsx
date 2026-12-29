@@ -39,7 +39,7 @@ export function ProjectLoading() {
   );
 }
 
-/** One small bar for the name, the three steps and the client's message. The step gets the rest of the window. */
+/** One small bar for the name, the steps and the client's message. The step gets the rest of the window. */
 export function ProjectShell({ children }: { children: React.ReactNode }) {
   const { id } = useParams<{ id: string }>();
   const project = useProject(id);
@@ -91,7 +91,7 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
                   title={`Saved in this browser, ${formatDateTime(project.updatedAt)}`}
                 >
                   <Check aria-hidden="true" className="size-4" />
-                  Saved
+                  <span className="xl:max-2xl:sr-only">Saved</span>
                 </span>
               )}
             </div>
@@ -99,9 +99,11 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
           <div className="max-xl:col-span-2 max-xl:row-start-2">
             <StageProgress project={project} />
           </div>
-          <Button variant="outline" size="sm" className="xl:ml-4" onClick={() => setOpen("message")}>
+          <Button variant="outline" size="sm" className="xl:ml-2" onClick={() => setOpen("message")}>
             <MessageSquareQuote aria-hidden="true" />
-            <span className="max-sm:sr-only">Client message</span>
+            <span className="max-sm:sr-only xl:max-2xl:inline-block xl:max-2xl:first-letter:uppercase">
+              <span className="xl:max-2xl:sr-only">Client </span>message
+            </span>
           </Button>
         </div>
         {!saved && (

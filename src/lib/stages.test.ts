@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import * as b from "@/lib/brief";
+import { addSession, createSession } from "@/lib/lab";
 import { reviewReducer } from "@/lib/review";
 import { approvalLabel, currentStage, projectStatus, stageStates } from "@/lib/stages";
 import { generated, project } from "@/lib/test-data";
@@ -24,7 +25,7 @@ const changeReview = (target: Project) =>
 describe("workflow stages", () => {
   it("starts at the check", () => {
     const target = { ...project(), brief: null };
-    expect(stageStates(target)).toEqual({ check: "todo", brief: "todo", send: "todo" });
+    expect(stageStates(target)).toEqual({ check: "todo", lab: "optional", brief: "todo", send: "todo" });
     expect(currentStage(target)?.key).toBe("check");
     expect(projectStatus(target)).toBe("in_progress");
   });
@@ -40,19 +41,34 @@ describe("workflow stages", () => {
   });
 
   it("asks for an update after the review changes", () => {
-    expect(stageStates(changeReview(finished()))).toEqual({ check: "done", brief: "update", send: "update" });
+    expect(stageStates(changeReview(finished()))).toEqual({ check: "done", lab: "optional", brief: "update", send: "update" });
   });
 
   it("asks for a new message and approval after the scope changes", () => {
     const target = b.changeContent(finished(), (brief) => b.editEntry(brief, "home", "Start page"));
-    expect(stageStates(target)).toEqual({ check: "done", brief: "done", send: "update" });
+    expect(stageStates(target)).toEqual({ check: "done", lab: "optional", brief: "done", send: "update" });
     expect(stageStates(b.approve(target)).send).toBe("update");
   });
 
   it("wants an updated brief to be read again", () => {
     const target = b.changeContent(finished(), (brief) => b.mergeBrief(brief, generated(), brief.basis));
-    expect(stageStates(target)).toEqual({ check: "done", brief: "todo", send: "update" });
+    expect(stageStates(target)).toEqual({ check: "done", lab: "optional", brief: "todo", send: "update" });
     expect(stageStates(b.approve(target)).send).toBe("done");
+  });
+
+  it("leads through the Interpretation Lab, but never waits for it", () => {
+    const start = { ...project(), brief: null };
+    const went = { ...start, checkedAt: "now" };
+    expect(stageStates(went)).toMatchObject({ check: "done", lab: "optional" });
+    expect(currentStage(went)?.key).toBe("brief");
+
+    const session = createSession("s", "now");
+    const running = addSession(start, session);
+    expect(stageStates(running)).toMatchObject({ check: "done", lab: "todo" });
+    expect(currentStage(running)?.key).toBe("lab");
+    // An unused or unfinished Lab does not keep a project from being done.
+    expect(currentStage(finished())).toBeNull();
+    expect(currentStage(addSession(finished(), session))).toBeNull();
   });
 
   it("does not call an approval with open points final", () => {

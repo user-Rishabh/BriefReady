@@ -11,11 +11,11 @@ export function GettingStarted() {
         Start your first project
       </h2>
       <p className="mt-2 leading-relaxed text-muted-foreground">
-        Paste a client message, then go through three short steps. You can stop and continue later in this browser.
+        Paste a client message, then go through these steps. You can stop and continue later in this browser.
       </p>
       <ol className="mt-5 divide-y">
         {stages.map(({ key, label, instruction }, index) => (
-          <li key={key} className="grid grid-cols-[2rem_1fr] py-3 sm:grid-cols-[2rem_7rem_1fr]">
+          <li key={key} className="grid grid-cols-[2rem_1fr] py-3 sm:grid-cols-[2rem_11rem_1fr]">
             <span aria-hidden="true" className="font-bold">
               {index + 1}
             </span>

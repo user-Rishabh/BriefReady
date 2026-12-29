@@ -21,12 +21,19 @@ export const statusLabels = {
   not_specified: "Missing",
 } as const;
 
+/** Says who is behind a line that the client's message does not contain. */
+export function approvalLabel(entry: BriefEntry) {
+  if (entry.decided_by === "client") return "Client confirmed";
+  if (entry.decided_by === "user") return "My decision, not confirmed by the client";
+  return entry.generated ? "Approved by you" : "Added by you";
+}
+
 type ProjectWithBrief = Project & { brief: Brief };
 
 function line(entry: BriefEntry) {
   const label = entry.category === "added_by_user" ? "" : `${formatCategory(entry.category)}: `;
   const proof = entry.source_text ? ` (client wrote: “${entry.source_text}”)` : "";
-  const note = entry.status === "confirmed" ? (entry.confirmed_by_user ? " [confirmed by us]" : "") : ` [${statusLabels[entry.status]}]`;
+  const note = entry.status === "confirmed" ? (entry.decided_by ? ` [${entry.decided_by === "client" ? "client confirmed" : "our decision, not confirmed by the client"}]` : entry.confirmed_by_user ? " [confirmed by us]" : "") : ` [${statusLabels[entry.status]}]`;
   return `- ${label}${entry.text}${note}${proof}`;
 }
 

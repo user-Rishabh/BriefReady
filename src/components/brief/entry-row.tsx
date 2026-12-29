@@ -7,7 +7,7 @@ import { TextForm } from "@/components/brief/text-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { canRemove, editEntry, isEntryEdited, isResponsibility, setEntryRemoved, undoEntry } from "@/lib/brief";
-import { statusLabels } from "@/lib/brief-text";
+import { approvalLabel, statusLabels } from "@/lib/brief-text";
 import { formatCategory } from "@/lib/format";
 import type { Brief, BriefEntry, BriefSection, EntryStatus } from "@/types/brief";
 
@@ -100,7 +100,7 @@ export function EntryRow({ entry, onChange }: EntryRowProps) {
           {entry.confirmed_by_user && (
             <Badge>
               <UserCheck aria-hidden="true" />
-              {generated ? "Approved by you" : "Added by you"}
+              {approvalLabel(entry)}
             </Badge>
           )}
           {edited && (

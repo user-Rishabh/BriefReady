@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { BriefGenerationFeedback } from "@/components/project/brief-generation-feedback";
 import { useOpenProject } from "@/components/project/project-shell";
@@ -18,22 +19,32 @@ interface WithBriefProps {
 
 /** Shows the content once there is a brief, and says so when the brief is older than the review. */
 export function WithBrief({ children }: WithBriefProps) {
+  const router = useRouter();
   const project = useOpenProject();
+  const generation = useBriefGeneration(project, () => router.push(stagePath(project.id, "brief")));
   const { brief } = project;
 
   if (!brief) {
     return (
+      <div className="overflow-y-auto px-5 pb-5 sm:px-8">
       <EmptyState
         as="h3"
         title="There is no brief yet"
         action={
-          <Button asChild>
-            <Link href={stagePath(project.id, "check")}>Go to Check</Link>
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button asChild variant="outline">
+              <Link href={stagePath(project.id, "check")}>Go to Check</Link>
+            </Button>
+            <Button type="button" disabled={generation.busy} onClick={() => void generation.generate()}>
+              {generation.busy ? "Creating the brief" : "Create Brief"}
+            </Button>
+          </div>
         }
       >
-        <p>Check the points first, then choose Create Brief at the bottom of that page.</p>
+        <p>It is made from the points in the Check step, so check those first.</p>
       </EmptyState>
+      <BriefGenerationFeedback generation={generation} hasBrief={false} />
+      </div>
     );
   }
   return (

@@ -84,6 +84,16 @@
   }
 }
 
+/* The three branches of the Interpretation Lab grow out of the client's words. */
+@keyframes branch {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
 /* The highlighter passes over the message while it is being read. */
 @keyframes reading {
   from {

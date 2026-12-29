@@ -1,5 +1,6 @@
 import type { GeneratedBrief, MessageInput, MessageLength, MessageResult, ReviewedItem } from "@/types/brief";
 import type { ClassificationResult } from "@/types/classification";
+import type { ComparisonResult, InterpretationRun, RunNumber } from "@/types/lab";
 import { extractionSections, type ExtractionResult } from "@/types/extraction";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
@@ -64,6 +65,16 @@ function isGeneratedBrief(data: unknown): data is GeneratedBrief {
 
 function isMessageResult(data: unknown): data is MessageResult {
   return typeof (data as MessageResult | null)?.message === "string";
+}
+
+function isInterpretationRun(data: unknown): data is InterpretationRun {
+  const run = data as InterpretationRun | null;
+  return typeof run?.run_id === "string" && Array.isArray(run.items) && typeof run.settings === "object";
+}
+
+function isComparisonResult(data: unknown): data is ComparisonResult {
+  const result = data as ComparisonResult | null;
+  return Array.isArray(result?.decisions) && typeof result.score === "object";
 }
 
 function toApiError(data: unknown): AnalysisApiError {
@@ -140,4 +151,14 @@ export function writeClientMessage(
   signal: AbortSignal,
 ) {
   return post("/api/brief/message", { ...input, length, reword }, isMessageResult, signal);
+}
+
+/** Makes one interpretation. Only the client's message is sent, so earlier results cannot influence it. */
+export function runInterpretation(request: string, sessionId: string, runNumber: RunNumber, signal: AbortSignal) {
+  const body = { request, session_id: sessionId, run_number: runNumber };
+  return post("/api/interpretation/run", body, isInterpretationRun, signal);
+}
+
+export function compareInterpretations(request: string, runs: InterpretationRun[], signal: AbortSignal) {
+  return post("/api/interpretation/compare", { request, runs }, isComparisonResult, signal);
 }

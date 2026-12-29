@@ -9,9 +9,9 @@ import { stagePath, stages, stageStates, type StageState } from "@/lib/stages";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/project";
 
-const stateLabels: Record<StageState, string> = { done: "done", update: "needs update", todo: "not done yet" };
+const stateLabels: Record<StageState, string> = { done: "done", update: "needs update", todo: "not done yet", optional: "optional" };
 
-/** Shows the three steps of a project and links to each one. */
+/** Shows the four steps of a project and links to each one. */
 export function StageProgress({ project }: { project: Project }) {
   const open = useSelectedLayoutSegment();
   const states = stageStates(project);
@@ -28,7 +28,7 @@ export function StageProgress({ project }: { project: Project }) {
                 <li
                   aria-hidden="true"
                   className={cn(
-                    "h-0.5 min-w-3 flex-1 bg-border transition-colors duration-500 sm:w-8 sm:flex-none",
+                    "h-0.5 min-w-1.5 flex-1 bg-border transition-colors duration-500 sm:w-8 sm:flex-none xl:max-2xl:w-4",
                     states[stages[index - 1].key] === "done" && "bg-primary",
                   )}
                 />
@@ -38,7 +38,7 @@ export function StageProgress({ project }: { project: Project }) {
                   href={stagePath(project.id, key)}
                   aria-current={active ? "step" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-2 rounded-md px-2.5 transition-colors hover:bg-accent",
+                    "flex min-h-11 items-center gap-2 rounded-md px-2.5 whitespace-nowrap transition-colors hover:bg-accent max-sm:gap-1 max-sm:px-1 max-sm:text-sm xl:max-2xl:px-2",
                     active && "bg-primary-surface font-semibold text-primary hover:bg-primary-surface",
                   )}
                 >
@@ -46,7 +46,7 @@ export function StageProgress({ project }: { project: Project }) {
                     key={state}
                     aria-hidden="true"
                     className={cn(
-                      "flex size-7 shrink-0 items-center justify-center rounded-full border border-input text-sm font-semibold",
+                      "flex size-7 shrink-0 max-sm:size-6 items-center justify-center rounded-full border border-input text-sm font-semibold",
                       active && "border-primary",
                       state === "done" && "animate-pop border-primary bg-primary text-primary-foreground",
                       state === "update" && "border-unclear bg-unclear-surface text-unclear",
@@ -60,7 +60,13 @@ export function StageProgress({ project }: { project: Project }) {
                       index + 1
                     )}
                   </span>
-                  {label}
+                  {key === "lab" ? (
+                    <span>
+                      <span className="max-sm:sr-only">Interpretation </span>Lab
+                    </span>
+                  ) : (
+                    label
+                  )}
                   <span className="sr-only">, {stateLabels[state]}</span>
                 </Link>
               </li>

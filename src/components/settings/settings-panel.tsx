@@ -17,7 +17,8 @@ export function SettingsPanel() {
         <h2 className="text-lg font-semibold">What is sent to the AI</h2>
         <p className="mt-2 leading-relaxed text-muted-foreground">
           The client&apos;s message goes to Google Gemini for analysis. The points of your brief go there too, but
-          only if you choose Reword with AI. Email addresses and phone numbers are hidden first. Names and
+          only if you choose Reword with AI. The
+          optional Interpretation Lab sends the message again, three times, and then compares the results. Email addresses and phone numbers are hidden first. Names and
           addresses are not, so leave out anything confidential.
         </p>
       </section>

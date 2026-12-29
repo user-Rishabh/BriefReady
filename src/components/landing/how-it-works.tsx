@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Branches, readingColours } from "@/components/lab/branches";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,27 @@ const steps = [
         </p>
         <p className="mt-4 text-sm text-muted-foreground">Question for your client</p>
         <p className="mt-1 text-lg font-semibold">How would you like customers to place orders?</p>
+      </>
+    ),
+  },
+  {
+    title: "Interpretation Lab",
+    description: "Let three separate AI readings show how differently one message can be understood.",
+    picture: (
+      <>
+        <p className="text-center text-lg">
+          <mark className="rounded-sm bg-highlight px-1.5 text-foreground">“order cakes”</mark>
+        </p>
+        <Branches />
+        <ol className="grid gap-2 sm:grid-cols-3">
+          {["Order form", "WhatsApp", "Online checkout"].map((text, index) => (
+            <li key={text} className={cn("rounded-lg border p-3", readingColours[index])}>
+              <span className="block text-sm text-muted-foreground">Reading {index + 1}</span>
+              <span className="font-semibold">{text}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-center font-semibold">3 readings, 3 different results</p>
       </>
     ),
   },
@@ -65,7 +87,7 @@ export function HowItWorks() {
     <section id="how-it-works" aria-labelledby="how-heading" className="border-y bg-card">
       <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-16">
         <h2 id="how-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Three steps, one thing at a time
+          Four steps, one thing at a time
         </h2>
         <div className="mt-8 grid gap-6 lg:grid-cols-[5fr_6fr] lg:gap-12">
           <ol className="space-y-2">

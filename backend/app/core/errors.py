@@ -56,6 +56,12 @@ def service_busy() -> AnalysisError:
     )
 
 
+def already_running() -> AnalysisError:
+    return AnalysisError(
+        "already_running", "An earlier attempt of this run is still finishing. Wait a moment, then try again.", 409, retryable=True
+    )
+
+
 def content_blocked() -> AnalysisError:
     return AnalysisError(
         "content_blocked",

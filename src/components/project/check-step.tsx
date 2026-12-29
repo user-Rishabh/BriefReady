@@ -78,34 +78,56 @@ export function CheckStep() {
           max={points.length || 1}
           className="h-2 w-24 shrink-0 max-sm:hidden appearance-none overflow-hidden rounded-full bg-secondary [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-secondary [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-all [&::-webkit-progress-value]:duration-300"
         />
-        <span>
-          {checkedCount} of {points.length} checked
+        <span className="max-sm:whitespace-nowrap">
+          {checkedCount} of {points.length}
+            <span className="max-sm:hidden"> checked</span>
           <span className="max-sm:hidden">
             {brief && !outdated
               ? ". The brief uses your latest changes."
               : outdated
                 ? ". The brief is older than your changes."
                 : allChecked
-                  ? ". Ready for the brief."
-                  : ". You can create the brief at any time."}
+                  ? ". Next, test how it can be understood."
+                  : ". You can go on at any time."}
           </span>
         </span>
       </span>
     ),
     action:
-      brief && !outdated ? (
-        <Button asChild>
-          <Link href={briefPath}>Continue to Brief</Link>
+      brief && outdated ? (
+        <Button type="button" disabled={generation.busy} onClick={() => void generation.generate()}>
+          {generation.busy ? "Updating" : "Update Brief"}
         </Button>
       ) : (
-        <Button
-          type="button"
-          variant={allChecked || outdated ? "default" : "outline"}
-          disabled={generation.busy}
-          onClick={() => void generation.generate()}
-        >
-          {generation.busy ? (brief ? "Updating" : "Creating the brief") : brief ? "Update Brief" : "Create Brief"}
-        </Button>
+        <>
+          {brief ? (
+            <Button asChild variant="ghost">
+              <Link href={briefPath}>Go to brief</Link>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={generation.busy}
+              onClick={() => void generation.generate()}
+            >
+              {generation.busy ? "Creating the brief" : "Skip to brief"}
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant={allChecked ? "default" : "outline"}
+            disabled={generation.busy}
+            onClick={() => {
+              updateProject(project.id, (current) => ({ ...current, checkedAt: new Date().toISOString() }));
+              router.push(stagePath(project.id, "lab"));
+            }}
+          >
+            <span>
+              Continue to <span className="max-sm:sr-only">Interpretation </span>Lab
+            </span>
+          </Button>
+        </>
       ),
   };
 

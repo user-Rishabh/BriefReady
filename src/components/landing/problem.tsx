@@ -52,6 +52,11 @@ export function Problem() {
             </div>
           ))}
         </dl>
+        <p className="mt-6 max-w-3xl leading-relaxed text-muted-foreground">
+          You can test this with your own message. In the{" "}
+          <span className="font-semibold text-foreground">Interpretation Lab</span>, the AI reads it three separate
+          times and shows where the readings differ.
+        </p>
       </div>
     </section>
   );

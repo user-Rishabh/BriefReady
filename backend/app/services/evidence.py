@@ -57,7 +57,7 @@ ASSUMED_FEATURES = (
     ),
 )
 
-_CURRENCIES = (
+CURRENCIES = (
     re.compile(r"\u20b9|\binr\b|\brs\b|rupee", re.IGNORECASE),
     re.compile(r"\$|\busd\b|dollar", re.IGNORECASE),
     re.compile(r"\u20ac|\beur\b|\beuros?\b", re.IGNORECASE),
@@ -79,4 +79,4 @@ def adds_number_or_currency(requirement: str, message: str) -> bool:
     """True if the wording has a figure or currency that the client did not write."""
     if set(_NUMBER.findall(requirement)) - set(_NUMBER.findall(message)):
         return True
-    return any(currency.search(requirement) and not currency.search(message) for currency in _CURRENCIES)
+    return any(currency.search(requirement) and not currency.search(message) for currency in CURRENCIES)

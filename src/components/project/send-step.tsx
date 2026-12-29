@@ -37,7 +37,7 @@ export function SendStep() {
   return (
     <StepLayout
       title="Send the message and approve the brief"
-      hint={brief ? <ApprovalHint project={{ ...project, brief }} /> : "Create the brief in the first step."}
+      hint={brief ? <ApprovalHint project={{ ...project, brief }} /> : "The message is made from the brief."}
       action={brief && <ApprovalActions project={{ ...project, brief }} />}
     >
       <WithBrief>

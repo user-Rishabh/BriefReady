@@ -77,6 +77,8 @@ export interface MessageResult {
 export interface BriefEntry extends Omit<GeneratedEntry, "ai_classification"> {
   ai_classification: RequirementStatus | null;
   generated: { text: string; section: BriefSection } | null;
+  /** Set for lines from the Interpretation Lab. "user" means that the client has not agreed to it. */
+  decided_by?: "client" | "user";
   removed: boolean;
 }
 

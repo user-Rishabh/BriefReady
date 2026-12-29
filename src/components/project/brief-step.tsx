@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { BriefSection, type BriefSectionConfig } from "@/components/brief/brief-section";
 import { DeliverablesChecklist } from "@/components/brief/deliverables-checklist";
 import { ScopeSummary } from "@/components/brief/scope-summary";
+import { LabAnswers } from "@/components/lab/lab-answers";
 import { useOpenProject } from "@/components/project/project-shell";
 import { StepLayout } from "@/components/project/step-layout";
 import { WithBrief } from "@/components/project/with-brief";
@@ -86,7 +87,7 @@ export function BriefStep() {
       title="Read and edit the brief"
       hint={
         !brief
-          ? "Create the brief in the first step."
+          ? "The brief is made from the points you have checked."
           : outdated
             ? "Update the brief before you continue."
             : open > 0
@@ -106,7 +107,14 @@ export function BriefStep() {
         </Button>
       }
     >
-      <WithBrief>{(ready) => <BriefTabs project={ready} />}</WithBrief>
+      <WithBrief>
+        {(ready) => (
+          <>
+            <LabAnswers project={ready} />
+            <BriefTabs project={ready} />
+          </>
+        )}
+      </WithBrief>
     </StepLayout>
   );
 }

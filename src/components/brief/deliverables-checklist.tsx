@@ -15,7 +15,7 @@ import {
   visibleDeliverables,
   waitingDeliverables,
 } from "@/lib/brief";
-import { checklistAsText } from "@/lib/brief-text";
+import { approvalLabel, checklistAsText } from "@/lib/brief-text";
 import { cn } from "@/lib/utils";
 import type { Brief } from "@/types/brief";
 
@@ -74,7 +74,7 @@ export function DeliverablesChecklist({ brief, onChange, onProgress }: Deliverab
                         {(item.text !== null || item.entry.confirmed_by_user) && (
                           <span className="mt-1 flex flex-wrap gap-2">
                             {item.entry.confirmed_by_user && (
-                              <Badge>{item.entry.generated ? "Approved by you" : "Added by you"}</Badge>
+                              <Badge>{approvalLabel(item.entry)}</Badge>
                             )}
                             {item.text !== null && <Badge>Edited by you</Badge>}
                           </span>

@@ -21,7 +21,10 @@ function Group({ status, description, entries, className }: GroupProps) {
       {entries.length > 0 ? (
         <ul className="mt-3 list-disc space-y-1 pl-5 break-words">
           {entries.map((entry) => (
-            <li key={entry.id}>{entry.text}</li>
+            <li key={entry.id}>
+              {entry.text}
+              {entry.decided_by === "user" && <span className="text-muted-foreground"> (my decision)</span>}
+            </li>
           ))}
         </ul>
       ) : (

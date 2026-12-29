@@ -120,6 +120,8 @@ export function hasBriefEdits(brief: Brief) {
 }
 
 export function hasProjectEdits(project: Project) {
+  // A project with Lab results is never replaced by a new analysis.
+  if (project.lab?.length) return true;
   return project.brief !== null || project.review.some((item) => item.edits || item.checked || item.removed);
 }
 
@@ -165,10 +167,10 @@ export function mergeBrief(old: Brief, generated: GeneratedBrief, basis: string)
       ...fresh.deliverables.map((item) => ({ ...item, ...pickDeliverable(oldDeliverables.get(item.id)) })),
       ...old.deliverables.filter(({ entry_id }) => addedIds.has(entry_id)),
     ],
-    questions: fresh.questions
+    questions: [...fresh.questions, ...old.questions.filter(isLabQuestion)]
       .map((item) => {
         const previous = oldQuestions.get(item.id);
-        if (!previous) return item;
+        if (!previous || isLabQuestion(item)) return item;
         return isQuestionEdited(previous)
           ? { ...item, question: previous.question, options: previous.options, removed: previous.removed }
           : { ...item, removed: previous.removed };
@@ -317,7 +319,12 @@ export function setEntryRemoved(brief: Brief, id: string, removed: boolean): Bri
 }
 
 /** Adds something the user has agreed with the client. Work in the scope also joins the checklist. */
-export function addEntry(brief: Brief, section: BriefSection, text: string): Brief {
+export function addEntry(
+  brief: Brief,
+  section: BriefSection,
+  text: string,
+  decidedBy?: BriefEntry["decided_by"],
+): Brief {
   const id = `added-${crypto.randomUUID()}`;
   const entry: BriefEntry = {
     id,
@@ -332,6 +339,7 @@ export function addEntry(brief: Brief, section: BriefSection, text: string): Bri
     question: null,
     generated: null,
     removed: false,
+    ...(decidedBy && { decided_by: decidedBy }),
   };
   return {
     ...brief,
@@ -402,6 +410,18 @@ export function editQuestion(brief: Brief, id: string, question: string): Brief 
         : item,
     ),
   };
+}
+
+const LAB_QUESTION = "lab-";
+export const isLabQuestion = ({ id }: BriefQuestion) => id.startsWith(LAB_QUESTION);
+export const labQuestionId = (sessionId: string, decisionId: string) => `${LAB_QUESTION}${sessionId}-${decisionId}`;
+
+/** Adds a question from the Interpretation Lab to the questions for the client. It changes no scope. */
+export function addLabQuestion(brief: Brief, item: Pick<BriefQuestion, "id" | "question" | "priority" | "priority_reason">) {
+  if (brief.questions.some(({ id }) => id === item.id)) return brief;
+  const added: BriefQuestion = { ...item, entry_id: item.id, options: [], generated: item.question, removed: false };
+  const later = brief.questions.findIndex(({ priority }) => priorityOrder[priority] > priorityOrder[item.priority]);
+  return { ...brief, questions: brief.questions.toSpliced(later < 0 ? brief.questions.length : later, 0, added) };
 }
 
 export function setQuestionRemoved(brief: Brief, id: string, removed: boolean): Brief {
@@ -484,19 +504,24 @@ export function describeStatus(project: Project & { brief: Brief }) {
   return { approved: approval !== null, open, label: final ? "Approved brief" : "Preliminary brief", final };
 }
 
-/** Points that only the user has confirmed. The client should agree to them in writing. */
+/** Points that the client has not agreed to. They should do so in writing. */
 export function needsClientApproval(brief: Brief) {
-  return brief.entries.filter((entry) => !entry.removed && entry.confirmed_by_user);
+  return brief.entries.filter(
+    (entry) => !entry.removed && entry.confirmed_by_user && entry.decided_by !== "client",
+  );
 }
 
 type MessageSource = Pick<Brief, "entries" | "questions">;
 
-/** What the client message may mention: agreed points and open questions, as they stand now. */
+/**
+ * What the client message may mention: agreed points and open questions, as they stand now. The user's own decisions
+ * are left out, because the message would present them as something the client has said.
+ */
 export function messageInput(brief: MessageSource): MessageInput {
   const removed = new Set(brief.entries.filter((entry) => entry.removed).map(({ id }) => id));
   return {
     understood: brief.entries
-      .filter((entry) => !entry.removed && entry.status === "confirmed" && entry.section !== "overview")
+      .filter((entry) => !entry.removed && entry.status === "confirmed" && entry.section !== "overview" && entry.decided_by !== "user")
       .map(({ text }) => text),
     questions: brief.questions
       .filter((item) => !item.removed && !removed.has(item.entry_id))

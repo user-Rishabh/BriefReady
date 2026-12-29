@@ -10,6 +10,8 @@ import {
   reviewBasis,
   toReviewedItems,
 } from "@/lib/brief";
+import { addAskedQuestions } from "@/lib/lab";
+import { refreshMessages } from "@/lib/message-refresh";
 import { updateProject } from "@/lib/project-store";
 import type { GeneratedBrief } from "@/types/brief";
 import type { Project } from "@/types/project";
@@ -30,10 +32,13 @@ export function useBriefGeneration(project: Project, onDone?: () => void) {
   );
 
   function save(generated: GeneratedBrief, basis: string, combine: typeof mergeBrief) {
-    updateProject(project.id, (current) => ({
-      ...current,
-      brief: current.brief ? combine(current.brief, generated, basis) : createBrief(generated, basis),
-    }));
+    updateProject(project.id, (current) =>
+      addAskedQuestions({
+        ...current,
+        brief: current.brief ? combine(current.brief, generated, basis) : createBrief(generated, basis),
+      }),
+    );
+    void refreshMessages(project.id);
     onDone?.();
   }
 
