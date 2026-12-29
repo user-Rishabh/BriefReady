@@ -76,10 +76,10 @@ export function SendStep() {
                 className={cn("relative min-h-0 overflow-y-auto rounded-lg border p-5", part !== "questions" && "max-lg:hidden")}
               >
                 <h3 id="questions-title" className="text-lg font-semibold">
-                  Questions in the message
+                  Questions for your client
                 </h3>
                 <p className="mt-1 mb-4 text-muted-foreground">
-                  Edit, remove or reorder them, then update the message. The concise version asks the first five.
+                  Most important first. Click a question to see details or change it.
                 </p>
                 <QuestionList brief={brief} onChange={onChange} />
               </section>

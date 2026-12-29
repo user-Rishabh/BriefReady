@@ -20,7 +20,8 @@ export const RESPONSIBILITY_SECTIONS = [
   "undecided_responsibilities",
 ] as const satisfies readonly BriefSection[];
 
-const CONCISE_QUESTIONS = 5;
+/** The concise client message asks only the first questions. */
+export const CONCISE_QUESTIONS = 5;
 
 /** An open point can also be listed beside related information, under the same id with a suffix. */
 const COPY_SUFFIX = /-(?:responsibility|constraint|overview)$/;
