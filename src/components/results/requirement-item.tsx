@@ -2,13 +2,8 @@ import { ChevronDown } from "lucide-react";
 
 import { SourceQuote } from "@/components/results/source-quote";
 import { Badge } from "@/components/ui/badge";
+import { formatCategory } from "@/lib/format";
 import type { ExtractedItem } from "@/types/extraction";
-
-function formatCategory(category: string) {
-  if (category === "ui_component") return "UI component";
-  const words = category.replaceAll("_", " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
 
 interface RequirementItemProps {
   item: ExtractedItem;

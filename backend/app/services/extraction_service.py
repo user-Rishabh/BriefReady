@@ -1,11 +1,7 @@
 """Turns a client's message into requirements that are each backed by a quote."""
 
-import json
-import logging
-
 from pydantic import ValidationError
 
-from app.core import errors
 from app.schemas.requirements import (
     SECTION_BY_CATEGORY,
     DraftItem,
@@ -15,12 +11,9 @@ from app.schemas.requirements import (
     ai_output_schema,
 )
 from app.services.evidence import adds_number_or_currency, find_assumed_feature, find_exact_source
+from app.services.llm_json import ask_for_json
 from app.services.llm_service import LLMService
 from app.services.privacy import ContactMask
-
-logger = logging.getLogger("briefready.extraction")
-
-MAX_ATTEMPTS = 2
 
 SYSTEM_PROMPT = """\
 You extract project requirements from a message that a client sent to a freelancer or small team.
@@ -32,7 +25,10 @@ What to extract
 such as source files, a logo or documentation.
 - project_type is the kind of product, for example a website. business_domain is the client's trade, for example a bakery.
 - content_responsibility and asset_responsibility say who provides text, photos, logos and similar.
-- When the client contradicts themselves, extract both statements as separate items and mention the conflict in notes.
+- platform_constraint covers devices, browsers and working offline, for example "work well on mobile phones".
+- A city, country or address is other_constraint.
+- When the client contradicts themselves, extract each statement as its own item and mention the conflict in notes. \
+"Finish by Friday, but take two weeks if you need it" is two deadline items.
 - When the client says something is not wanted, extract it and keep the "no" in the requirement.
 - When the client is unsure ("maybe", "if possible"), keep that uncertainty in the requirement.
 
@@ -58,28 +54,14 @@ extract, return an empty items list.\
 
 async def extract_requirements(message: str, llm: LLMService) -> ExtractionResponse:
     mask = ContactMask(message)
-    raw_items = await _ask_for_items(mask.text, llm)
-    return _build_response(raw_items, message, mask)
-
-
-async def _ask_for_items(message: str, llm: LLMService) -> list:
-    """Asks again once if the AI returns something that is not the agreed JSON."""
-    for attempt in range(1, MAX_ATTEMPTS + 1):
-        text = await llm.generate_json(
-            system=SYSTEM_PROMPT,
-            prompt=f"<client_message>\n{message}\n</client_message>",
-            schema=ai_output_schema(),
-        )
-        try:
-            data = json.loads(text)
-        except json.JSONDecodeError:
-            data = None
-
-        if isinstance(data, dict) and isinstance(data.get("items"), list):
-            return data["items"]
-        logger.warning("AI output was not in the agreed format (attempt %d of %d)", attempt, MAX_ATTEMPTS)
-
-    raise errors.invalid_ai_output()
+    data = await ask_for_json(
+        llm,
+        system=SYSTEM_PROMPT,
+        prompt=f"<client_message>\n{mask.text}\n</client_message>",
+        schema=ai_output_schema(),
+        is_expected=lambda data: isinstance(data.get("items"), list),
+    )
+    return _build_response(data["items"], message, mask)
 
 
 def _build_response(raw_items: list, message: str, mask: ContactMask) -> ExtractionResponse:

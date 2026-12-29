@@ -2,7 +2,7 @@
 
 import { useForm, useWatch } from "react-hook-form";
 
-import { ExtractionResults } from "@/components/results/extraction-results";
+import { AnalysisResults } from "@/components/results/analysis-results";
 import { AnalysisError, AnalysisLoading } from "@/components/workspace/analysis-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ import { REQUEST_MAX_LENGTH, validateRequest } from "@/lib/request-rules";
 import { cn } from "@/lib/utils";
 
 export function RequestForm() {
-  const { state, analyse, reset } = useExtraction();
+  const { state, analyse, classify, reset } = useExtraction();
   const {
     register,
     handleSubmit,
@@ -27,6 +27,7 @@ export function RequestForm() {
 
   const request = useWatch({ control, name: "request" });
   const loading = state.status === "loading";
+  const busy = loading || (state.status === "success" && state.classification.status === "loading");
   const tooLong = request.length > REQUEST_MAX_LENGTH;
 
   function replaceRequest(value: string) {
@@ -91,8 +92,8 @@ export function RequestForm() {
           >
             Clear Input
           </Button>
-          <Button type="submit" size="lg" disabled={loading}>
-            {loading ? "Analysing" : "Analyse Request"}
+          <Button type="submit" size="lg" disabled={busy}>
+            {busy ? "Analysing" : "Analyse Request"}
           </Button>
         </div>
 
@@ -109,9 +110,11 @@ export function RequestForm() {
         )}
       </div>
       {state.status === "success" && (
-        <ExtractionResults
+        <AnalysisResults
           input={state.input}
-          result={state.result}
+          extraction={state.result}
+          classification={state.classification}
+          onRetryClassification={() => void classify(state.input, state.result)}
           outdated={state.input.request !== request}
         />
       )}

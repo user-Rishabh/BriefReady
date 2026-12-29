@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { AnalysisApiError, extractRequirements } from "@/lib/analysis-api";
+import { AnalysisApiError, classifyRequirements, extractRequirements } from "@/lib/analysis-api";
+import type { ClassificationResult } from "@/types/classification";
 import type { ExtractionResult } from "@/types/extraction";
 
 export interface AnalysedRequest {
@@ -12,7 +13,23 @@ export type ExtractionState =
   | { status: "idle" }
   | { status: "loading"; input: AnalysedRequest }
   | { status: "error"; input: AnalysedRequest; message: string; retryable: boolean }
-  | { status: "success"; input: AnalysedRequest; result: ExtractionResult };
+  | {
+      status: "success";
+      input: AnalysedRequest;
+      result: ExtractionResult;
+      classification: ClassificationState;
+    };
+
+export type ClassificationState =
+  | { status: "loading" }
+  | { status: "error"; message: string; retryable: boolean }
+  | { status: "success"; result: ClassificationResult };
+
+function describeError(error: unknown) {
+  return error instanceof AnalysisApiError
+    ? { message: error.message, retryable: error.retryable }
+    : { message: "The analysis failed. Try again.", retryable: true };
+}
 
 export function useExtraction() {
   const [state, setState] = useState<ExtractionState>({ status: "idle" });
@@ -20,31 +37,48 @@ export function useExtraction() {
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
-  const analyse = useCallback(async (input: AnalysedRequest) => {
+  const startRequest = useCallback(() => {
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
+    return controller;
+  }, []);
+
+  /** Runs on its own as well, so that a failed classification does not repeat the extraction. */
+  const classify = useCallback(
+    async (input: AnalysedRequest, result: ExtractionResult) => {
+      const controller = startRequest();
+      const show = (classification: ClassificationState) =>
+        setState({ status: "success", input, result, classification });
+      show({ status: "loading" });
+
+      try {
+        const classified = await classifyRequirements(input.request, result, controller.signal);
+        if (!controller.signal.aborted) show({ status: "success", result: classified });
+      } catch (error) {
+        if (!controller.signal.aborted) show({ status: "error", ...describeError(error) });
+      }
+    },
+    [startRequest],
+  );
+
+  const analyse = useCallback(async (input: AnalysedRequest) => {
+    const controller = startRequest();
     setState({ status: "loading", input });
 
     try {
       const result = await extractRequirements(input.request, controller.signal);
-      if (!controller.signal.aborted) setState({ status: "success", input, result });
+      if (!controller.signal.aborted) await classify(input, result);
     } catch (error) {
       if (controller.signal.aborted) return;
-      const known = error instanceof AnalysisApiError;
-      setState({
-        status: "error",
-        input,
-        message: known ? error.message : "The analysis failed. Try again.",
-        retryable: known ? error.retryable : true,
-      });
+      setState({ status: "error", input, ...describeError(error) });
     }
-  }, []);
+  }, [classify, startRequest]);
 
   const reset = useCallback(() => {
     controllerRef.current?.abort();
     setState({ status: "idle" });
   }, []);
 
-  return { state, analyse, reset };
+  return { state, analyse, classify, reset };
 }

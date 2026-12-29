@@ -1,3 +1,4 @@
+import type { ClassificationResult } from "@/types/classification";
 import { extractionSections, type ExtractionResult } from "@/types/extraction";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
@@ -24,6 +25,14 @@ function isExtractionResult(data: unknown): data is ExtractionResult {
   );
 }
 
+function isClassificationResult(data: unknown): data is ClassificationResult {
+  if (typeof data !== "object" || data === null) return false;
+  const record = data as Record<string, unknown>;
+  return ["confirmed", "unclear", "missing", "clarification_questions", "validation_warnings"].every(
+    (key) => Array.isArray(record[key]),
+  );
+}
+
 function toApiError(data: unknown): AnalysisApiError {
   const error = (data as { error?: { message?: unknown; retryable?: unknown } } | null)?.error;
   return typeof error?.message === "string"
@@ -31,19 +40,21 @@ function toApiError(data: unknown): AnalysisApiError {
     : new AnalysisApiError("The analysis failed. Try again.", true);
 }
 
-/** Sends the client's text, unchanged, to the backend. Rejects with an AbortError if cancelled. */
-export async function extractRequirements(
-  request: string,
+/** Rejects with an AbortError if cancelled, and with an AnalysisApiError for everything else. */
+async function post<T>(
+  path: string,
+  body: object,
+  isExpected: (data: unknown) => data is T,
   signal: AbortSignal,
-): Promise<ExtractionResult> {
+): Promise<T> {
   let response: Response;
   let data: unknown;
 
   try {
-    response = await fetch(`${API_URL}/api/analysis/extract`, {
+    response = await fetch(`${API_URL}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ request }),
+      body: JSON.stringify(body),
       signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
     });
     data = await response.json().catch(() => null);
@@ -59,8 +70,21 @@ export async function extractRequirements(
   }
 
   if (!response.ok) throw toApiError(data);
-  if (!isExtractionResult(data)) {
+  if (!isExpected(data)) {
     throw new AnalysisApiError("The analysis service sent a result that could not be read. Try again.", true);
   }
   return data;
+}
+
+/** Sends the client's text, unchanged, to the backend. */
+export function extractRequirements(request: string, signal: AbortSignal) {
+  return post("/api/analysis/extract", { request }, isExtractionResult, signal);
+}
+
+export function classifyRequirements(
+  request: string,
+  extraction: ExtractionResult,
+  signal: AbortSignal,
+) {
+  return post("/api/analysis/classify", { request, extraction }, isClassificationResult, signal);
 }

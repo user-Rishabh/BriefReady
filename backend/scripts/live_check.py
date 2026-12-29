@@ -45,6 +45,14 @@ def find_problems(name: str, result: ExtractionResponse) -> list[str]:
         problems.append("expected exactly 3 pages")
     if name == "conflicting" and sum(entry.category == "deadline" for entry in items) < 2:
         problems.append("expected both deadlines")
+    if name == "clear_and_detailed":
+        categories = {entry.source_text: str(entry.category) for entry in items}
+        problems += [
+            f"{quote!r} should not be {category}"
+            for quote, category in categories.items()
+            if ("Pune" in quote and category == "platform_constraint")
+            or ("mobile phones" in quote and category == "performance")
+        ]
     return problems
 
 

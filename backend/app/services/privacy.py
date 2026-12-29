@@ -26,6 +26,12 @@ class ContactMask:
         self._originals[placeholder] = value
         return placeholder
 
+    def hide_in(self, text: str) -> str:
+        """Hides the same contact details in another text."""
+        for placeholder, original in sorted(self._originals.items(), key=lambda pair: -len(pair[1])):
+            text = text.replace(original, placeholder)
+        return text
+
     def restore(self, text: str) -> str:
         for placeholder, original in self._originals.items():
             text = text.replace(placeholder, original)

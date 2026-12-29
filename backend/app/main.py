@@ -11,10 +11,10 @@ from app.core.errors import AnalysisError
 
 logger = logging.getLogger("briefready")
 
-# A 5,000-character message fits easily, even when every character takes several bytes.
-MAX_BODY_BYTES = 64 * 1024
+# Enough for the longest message together with its extracted points.
+MAX_BODY_BYTES = 256 * 1024
 
-app = FastAPI(title="BriefReady API", version="0.2.0")
+app = FastAPI(title="BriefReady API", version="0.3.0")
 
 
 @app.middleware("http")

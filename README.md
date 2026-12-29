@@ -41,6 +41,7 @@ Open http://localhost:3000
 cd backend
 .venv\Scripts\python -m pytest
 .venv\Scripts\python -m scripts.live_check
+.venv\Scripts\python -m scripts.evaluate_classification
 ```
 
 `pytest` uses hand-written AI replies and needs no key. `scripts.live_check` sends 8 sample
@@ -49,9 +50,15 @@ sample, for example `scripts.live_check bakery`.
 
 If Gemini is busy, the backend tries again once, then uses `GEMINI_FALLBACK_MODEL`.
 
+`scripts.evaluate_classification` compares the real AI with the 24 labelled requests in
+`tests/classification_cases.py`, one AI call each. The labels are our own, so quote the result as
+"x of y points on our own test set".
+
 ## API
 
 - `POST /api/analysis/extract` with `{"request": "..."}` returns the extracted requirements.
+- `POST /api/analysis/classify` with `{"request": "...", "extraction": {...}}` sorts those points into
+  Confirmed and Unclear, and suggests what is Missing.
 - `GET /health` says whether the backend is running and has a key.
 
 Errors look like `{"error": {"code", "message", "retryable"}}`.
@@ -59,7 +66,8 @@ Errors look like `{"error": {"code", "message", "retryable"}}`.
 ## Status
 
 - Phase 1, Foundation & UI: done
-- Phase 2, Requirement Extraction: built. Run `scripts.live_check` to confirm it with your key.
-- Phase 3, Confirmed / Unclear / Missing: not started
+- Phase 2, Requirement Extraction: done
+- Phase 3, Confirmed / Unclear / Missing: built. Run `scripts.evaluate_classification` to measure it with your key.
+- Phase 4: not started
 
 There is no login, database or project saving yet.

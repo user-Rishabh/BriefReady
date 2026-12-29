@@ -37,7 +37,7 @@ export function SourceQuote({ message, sourceText }: SourceQuoteProps) {
             {sourceText}
           </mark>
           {message.slice(end, to)}
-          {to < message.length && "…"}
+          {to < message.length && " …"}
         </>
       )}
     </blockquote>

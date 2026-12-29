@@ -20,6 +20,7 @@ const features = [
     name: "Confirmed / Unclear / Missing Classification",
     description: "Sorts every point by what the client actually said, with their words as proof.",
     Icon: Highlighter,
+    available: true,
   },
   {
     name: "Interpretation Collision Lab",
@@ -49,8 +50,8 @@ export function Features() {
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Features</h2>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          BriefReady is being built in stages. Requirement Analysis is ready to use in the workspace.
-          The features marked Planned are not available yet.
+          BriefReady is being built in stages. The features marked Available are ready to use in
+          the workspace. The features marked Planned are not.
         </p>
         <ul className="mt-10">
           {features.map(({ name, description, Icon, available }) => (
