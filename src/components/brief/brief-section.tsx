@@ -31,7 +31,7 @@ export function BriefSection({ brief, config, onChange }: BriefSectionProps) {
   const entries = brief.entries.filter((entry) => keys.includes(entry.section));
 
   return (
-    <section className="py-6">
+    <section className="not-first:mt-8 not-first:border-t not-first:pt-7">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-semibold">{title}</h3>
         {hasSectionEdits(brief, keys) && (

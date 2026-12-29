@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { BriefStage } from "@/components/project/brief-stage";
+import { BriefStep } from "@/components/project/brief-step";
 
-export const metadata: Metadata = { title: "Project Brief" };
+export const metadata: Metadata = { title: "Brief" };
 
 export default function Page() {
-  return <BriefStage />;
+  return <BriefStep />;
 }

@@ -10,7 +10,7 @@ import { currentStage, stagePath } from "@/lib/stages";
 export function OpenCurrentStage() {
   const router = useRouter();
   const project = useOpenProject();
-  const path = stagePath(project.id, currentStage(project)?.key ?? "review");
+  const path = stagePath(project.id, currentStage(project)?.key ?? "send");
 
   useEffect(() => router.replace(path), [router, path]);
 

@@ -32,7 +32,7 @@ export function ScopeSummary({ brief }: { brief: Brief }) {
   const { included, toBeConfirmed, notSpecified } = summarise(brief);
 
   return (
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <Group
           title="Included scope"
           description="Confirmed by the client or approved by you."

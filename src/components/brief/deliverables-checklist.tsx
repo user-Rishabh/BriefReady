@@ -35,7 +35,7 @@ export function DeliverablesChecklist({ brief, onChange, onProgress }: Deliverab
   const done = items.filter((item) => item.done).length;
 
   return (
-    <div className="mt-5">
+    <div>
       {items.length > 0 ? (
         <>
           <p id="deliverables-progress">
@@ -45,7 +45,7 @@ export function DeliverablesChecklist({ brief, onChange, onProgress }: Deliverab
             aria-labelledby="deliverables-progress"
             value={done}
             max={items.length}
-            className="mt-2 h-2 w-full appearance-none overflow-hidden rounded-sm bg-secondary [&::-moz-progress-bar]:bg-foreground [&::-webkit-progress-bar]:bg-secondary [&::-webkit-progress-value]:bg-foreground"
+            className="mt-2 h-2 w-full appearance-none overflow-hidden rounded-sm bg-secondary [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-secondary [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-all"
           />
           <ul className="mt-4 divide-y rounded-lg border bg-card px-4 sm:px-5">
             {items.map((item) => (
@@ -67,7 +67,7 @@ export function DeliverablesChecklist({ brief, onChange, onProgress }: Deliverab
                         type="checkbox"
                         checked={item.done}
                         onChange={() => onProgress((current) => toggleDeliverable(current, item.id))}
-                        className="mt-1 size-4 shrink-0 accent-foreground"
+                        className="mt-1 size-4 shrink-0 accent-primary"
                       />
                       <span className="min-w-0 break-words">
                         <span className={cn(item.done && "text-muted-foreground line-through")}>{item.label}</span>

@@ -5,7 +5,8 @@
   --foreground: #262b2e;
   --card: #ffffff;
   --card-foreground: #262b2e;
-  --primary: #262b2e;
+  /* Pen blue: everything you can do. */
+  --primary: #2743d2;
   --primary-foreground: #ffffff;
   --secondary: #efede7;
   --secondary-foreground: #262b2e;
@@ -16,7 +17,8 @@
   --destructive: #a5312a;
   --border: #e0ddd5;
   --input: #8b8a84;
-  --ring: #262b2e;
+  --primary-surface: #edf0fd;
+  --ring: #2743d2;
   --radius: 0.5rem;
 
   /* Requirement statuses. Highlighter yellow is reserved for the client's own words. */
@@ -32,6 +34,7 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
+  --color-primary-surface: var(--primary-surface);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -50,7 +53,45 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+  --animate-point: point 220ms ease-out;
+  --animate-pop: pop 320ms ease-out;
+  --animate-mark: mark 420ms ease-out both;
   --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+}
+
+/* A new point or panel slides in from the direction of reading. */
+@keyframes point {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+/* Something has just become clear. */
+@keyframes pop {
+  40% {
+    transform: scale(1.07);
+  }
+}
+
+/* A highlighter moves over the words. */
+@keyframes mark {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+/* The highlighter passes over the message while it is being read. */
+@keyframes reading {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(var(--reading-height));
+  }
 }
 
 @layer base {
@@ -91,6 +132,7 @@
   *,
   *::before,
   *::after {
+    animation: none !important;
     transition-duration: 0.01ms !important;
   }
 }

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export interface DialogAction {
   label: string;
@@ -13,12 +14,14 @@ interface ConfirmDialogProps {
   title: string;
   children: React.ReactNode;
   /** The first action is shown as the main one. */
-  actions: DialogAction[];
+  actions?: DialogAction[];
+  closeLabel?: string;
+  wide?: boolean;
   onClose: () => void;
 }
 
 /** Render it to open it. Escape and Cancel close it without doing anything. */
-export function ConfirmDialog({ title, children, actions, onClose }: ConfirmDialogProps) {
+export function ConfirmDialog({ title, children, actions = [], closeLabel = "Cancel", wide = false, onClose }: ConfirmDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -36,17 +39,20 @@ export function ConfirmDialog({ title, children, actions, onClose }: ConfirmDial
         event.preventDefault();
         onClose();
       }}
-      className="m-auto w-[calc(100%-2.5rem)] max-w-lg rounded-lg border border-input bg-card p-6 text-foreground backdrop:bg-foreground/40"
+      className={cn(
+        "m-auto w-[calc(100%-2.5rem)] rounded-lg border border-input bg-card p-6 text-foreground backdrop:bg-foreground/40",
+        wide ? "max-w-2xl" : "max-w-lg",
+      )}
     >
       <h2 id={titleId} className="text-xl font-semibold">
         {title}
       </h2>
-      <div className="mt-2 max-h-[50vh] space-y-3 overflow-y-auto leading-relaxed break-words text-muted-foreground">
+      <div className="mt-2 max-h-[60dvh] space-y-3 overflow-y-auto leading-relaxed break-words text-muted-foreground">
         {children}
       </div>
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-        <Button type="button" variant="ghost" onClick={onClose}>
-          Cancel
+        <Button type="button" variant={actions.length > 0 ? "ghost" : "outline"} onClick={onClose}>
+          {closeLabel}
         </Button>
         {[...actions].reverse().map(({ label, onSelect }) => (
           <Button

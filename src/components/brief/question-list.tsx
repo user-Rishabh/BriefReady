@@ -28,7 +28,7 @@ export function QuestionList({ brief, onChange }: QuestionListProps) {
   const questions = visibleQuestions(brief);
 
   return (
-    <div className="mt-5">
+    <div>
       {questions.length === 0 && <p>There are no open questions.</p>}
       {levels.map(({ priority, title, description }) => {
         const group = questions.filter((item) => item.priority === priority);

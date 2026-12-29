@@ -18,7 +18,7 @@ export function ProjectCard({ project, headingLevel: Heading, onDelete }: Projec
   const stage = currentStage(project);
   const details = [
     { label: "Type", value: projectType(project) ?? "Not stated" },
-    { label: "Current stage", value: stage?.label ?? "All steps done" },
+    { label: "Current step", value: stage?.label ?? "All steps done" },
     { label: "Approval", value: approvalLabel(project) },
     { label: "Last updated", value: formatDateTime(project.updatedAt) },
   ];
@@ -39,7 +39,7 @@ export function ProjectCard({ project, headingLevel: Heading, onDelete }: Projec
       </dl>
       <div className="mt-auto flex items-center gap-2">
         <Button asChild size="sm" variant="outline">
-          <Link href={stagePath(project.id, stage?.key ?? "review")}>
+          <Link href={stagePath(project.id, stage?.key ?? "send")}>
             Open Project<span className="sr-only"> {title}</span>
           </Link>
         </Button>

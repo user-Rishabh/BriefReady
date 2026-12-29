@@ -22,40 +22,37 @@ const changeReview = (target: Project) =>
   );
 
 describe("workflow stages", () => {
-  it("starts at the analysis", () => {
+  it("starts at the check", () => {
     const target = { ...project(), brief: null };
-    expect(stageStates(target)).toMatchObject({ request: "done", analysis: "todo", review: "todo" });
-    expect(currentStage(target)?.key).toBe("analysis");
+    expect(stageStates(target)).toEqual({ check: "todo", brief: "todo", send: "todo" });
+    expect(currentStage(target)?.key).toBe("check");
     expect(projectStatus(target)).toBe("in_progress");
   });
 
   it("completes stages through actions only", () => {
     expect(currentStage(project())?.key).toBe("brief");
     const checked = working(project(), b.markChecked);
-    expect(currentStage(checked)?.key).toBe("communication");
+    expect(currentStage(checked)?.key).toBe("send");
     const copied = working(checked, (brief) => b.markCopied(brief, "concise"));
-    expect(currentStage(copied)?.key).toBe("review");
+    expect(currentStage(copied)?.key).toBe("send");
+    expect(currentStage(b.approve(checked))?.key).toBe("send");
     expect(currentStage(b.approve(copied))).toBeNull();
   });
 
   it("asks for an update after the review changes", () => {
-    expect(stageStates(changeReview(finished()))).toEqual({
-      request: "done",
-      analysis: "done",
-      brief: "update",
-      communication: "update",
-      review: "update",
-    });
+    expect(stageStates(changeReview(finished()))).toEqual({ check: "done", brief: "update", send: "update" });
   });
 
   it("asks for a new message and approval after the scope changes", () => {
     const target = b.changeContent(finished(), (brief) => b.editEntry(brief, "home", "Start page"));
-    expect(stageStates(target)).toMatchObject({ brief: "done", communication: "update", review: "update" });
+    expect(stageStates(target)).toEqual({ check: "done", brief: "done", send: "update" });
+    expect(stageStates(b.approve(target)).send).toBe("update");
   });
 
-  it("wants an updated brief to be read again, and remembers the copied message", () => {
+  it("wants an updated brief to be read again", () => {
     const target = b.changeContent(finished(), (brief) => b.mergeBrief(brief, generated(), brief.basis));
-    expect(stageStates(target)).toMatchObject({ brief: "todo", communication: "done", review: "update" });
+    expect(stageStates(target)).toEqual({ check: "done", brief: "todo", send: "update" });
+    expect(stageStates(b.approve(target)).send).toBe("done");
   });
 
   it("does not call an approval with open points final", () => {

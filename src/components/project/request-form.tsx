@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 
-import { AnalysisError, AnalysisLoading } from "@/components/project/analysis-notice";
+import { AnalysisError } from "@/components/project/analysis-notice";
+import { AnalysisProgress } from "@/components/project/analysis-progress";
 import { ExtractionResults } from "@/components/results/extraction-results";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,7 +52,7 @@ export function RequestForm({ project, onCancel }: RequestFormProps) {
         reuse ? open.id : undefined,
       );
       finished.current = true;
-      router.push(stagePath(saved.id, "analysis"));
+      router.push(stagePath(saved.id, "check"));
     },
     [openId, router],
   );
@@ -75,9 +76,8 @@ export function RequestForm({ project, onCancel }: RequestFormProps) {
       if (!finished.current) return;
       finished.current = false;
       reset();
-      onCancel?.();
     },
-    [reset, onCancel],
+    [reset],
   );
 
   const request = useWatch({ control, name: "request" });
@@ -92,9 +92,9 @@ export function RequestForm({ project, onCancel }: RequestFormProps) {
 
   return (
     <>
-      <form noValidate className="mt-8" onSubmit={handleSubmit(analyse)}>
+      <form noValidate className={cn("mt-6", busy && "hidden")} onSubmit={handleSubmit(analyse)}>
         {!project && (
-          <div className="mb-7">
+          <div className="mb-5">
             <Label htmlFor="project-name">
               Project name <span className="font-normal text-muted-foreground">(optional)</span>
             </Label>
@@ -103,7 +103,6 @@ export function RequestForm({ project, onCancel }: RequestFormProps) {
               autoComplete="off"
               maxLength={80}
               placeholder="Bakery website"
-              readOnly={busy}
               className="mt-2"
               {...register("projectName")}
             />
@@ -115,9 +114,8 @@ export function RequestForm({ project, onCancel }: RequestFormProps) {
           {!project && (
             <button
               type="button"
-              disabled={busy}
               onClick={() => replaceRequest(EXAMPLE_REQUEST)}
-              className="rounded-sm text-[0.9375rem] underline underline-offset-4 disabled:opacity-50"
+              className="rounded-sm text-[0.9375rem] underline underline-offset-4"
             >
               Use the example
             </button>
@@ -126,10 +124,9 @@ export function RequestForm({ project, onCancel }: RequestFormProps) {
         <Textarea
           id="client-request"
           placeholder={EXAMPLE_REQUEST}
-          readOnly={busy}
           aria-invalid={errors.request ? true : undefined}
           aria-describedby={errors.request ? "request-error request-count" : "request-count"}
-          className="mt-2 min-h-56 resize-y"
+          className="mt-2 min-h-40 resize-y sm:min-h-44"
           {...register("request", { validate: validateRequest })}
         />
         <div className="mt-2 flex items-start justify-between gap-4 text-sm">
@@ -146,11 +143,7 @@ export function RequestForm({ project, onCancel }: RequestFormProps) {
         </p>
 
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          {busy ? (
-            <Button type="button" size="lg" variant="outline" onClick={stop}>
-              Stop
-            </Button>
-          ) : project ? (
+          {project ? (
             <Button type="button" size="lg" variant="outline" onClick={onCancel}>
               Cancel
             </Button>
@@ -169,20 +162,18 @@ export function RequestForm({ project, onCancel }: RequestFormProps) {
             </Button>
           )}
           <Button type="submit" size="lg" disabled={busy}>
-            {busy ? "Analysing" : "Analyse Request"}
+            Analyse Request
           </Button>
         </div>
       </form>
 
-      <div role="status">
-        {state.status === "loading" && <AnalysisLoading />}
-        {state.status === "success" && state.classification.status === "loading" && (
-          <AnalysisLoading
-            title="Sorting what is confirmed, unclear and missing"
-            description="Your project opens when this is done. Keep this page open until it finishes."
-          />
-        )}
-      </div>
+      {busy && (
+        <AnalysisProgress
+          message={request}
+          sorting={state.status === "success"}
+          onStop={stop}
+        />
+      )}
       <div role="alert">
         {state.status === "error" && (
           <AnalysisError

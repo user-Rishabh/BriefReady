@@ -41,9 +41,10 @@ Open http://localhost:3000
 
 - `/` explains the product.
 - `/dashboard`, `/projects`, `/projects/new` and `/settings` are the application.
-- `/projects/<id>/request`, `analysis`, `brief`, `communication` and `review` are the five steps of a project.
-  `src/lib/stages.ts` decides when a step is done. Opening a page never completes it.
-- Old `/workspace` links lead to the matching new page.
+- `/projects/<id>/check`, `brief` and `send` are the three steps of a project. Each one fills the window and
+  scrolls inside, so the main button is always visible. `src/lib/stages.ts` decides when a step is done.
+- `/projects/<id>/request` edits or re-analyses the client's message.
+- Older links, such as `/workspace` and `/projects/<id>/analysis`, lead to the matching new page.
 
 ## Tests
 

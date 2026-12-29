@@ -35,7 +35,7 @@ export function CopyButton({ label, getText, onCopied, variant = "outline", disa
 
   return (
     <Button type="button" size="sm" variant={variant} disabled={disabled} onClick={() => void copy()}>
-      {state === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+      {state === "copied" ? <Check aria-hidden="true" className="animate-pop" /> : <Copy aria-hidden="true" />}
       <span aria-live="polite">
         {state === "copied" ? "Copied" : state === "failed" ? "Copying was blocked by the browser" : label}
       </span>

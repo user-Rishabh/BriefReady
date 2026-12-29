@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Check, RefreshCw } from "lucide-react";
@@ -8,70 +9,65 @@ import { stagePath, stages, stageStates, type StageState } from "@/lib/stages";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/types/project";
 
-const stateLabels: Record<StageState, string> = { done: "Done", update: "Needs update", todo: "Not done yet" };
+const stateLabels: Record<StageState, string> = { done: "done", update: "needs update", todo: "not done yet" };
 
-/** Shows the five steps of a project and links to each one. */
+/** Shows the three steps of a project and links to each one. */
 export function StageProgress({ project }: { project: Project }) {
   const open = useSelectedLayoutSegment();
   const states = stageStates(project);
-  const position = stages.findIndex(({ key }) => key === open);
-  const current = stages[position];
 
   return (
-    <nav aria-label="Project steps" className="mt-6 rounded-lg border bg-card p-2 sm:p-1.5">
-      <ol className="grid grid-cols-5">
+    <nav aria-label="Project steps">
+      <ol className="flex items-center">
         {stages.map(({ key, label }, index) => {
           const state = states[key];
           const active = key === open;
           return (
-            <li key={key}>
-              <Link
-                href={stagePath(project.id, key)}
-                aria-current={active ? "step" : undefined}
-                className={cn(
-                  "flex h-full min-h-12 flex-col items-center justify-center gap-x-2.5 gap-y-1 rounded-md p-1.5 text-center transition-colors hover:bg-accent sm:px-2 sm:py-3",
-                  active && "bg-secondary",
-                )}
-              >
-                <span
+            <Fragment key={key}>
+              {index > 0 && (
+                <li
                   aria-hidden="true"
                   className={cn(
-                    "flex size-8 items-center justify-center rounded-full border border-input text-sm font-semibold",
-                    state === "done" && "border-primary bg-primary text-primary-foreground",
-                    state === "update" && "border-unclear bg-unclear-surface text-unclear",
-                    active && "outline-2 outline-offset-2 outline-foreground",
+                    "h-0.5 min-w-3 flex-1 bg-border transition-colors duration-500 sm:w-8 sm:flex-none",
+                    states[stages[index - 1].key] === "done" && "bg-primary",
                   )}
-                >
-                  {state === "done" ? (
-                    <Check className="size-4" />
-                  ) : state === "update" ? (
-                    <RefreshCw className="size-4" />
-                  ) : (
-                    index + 1
-                  )}
-                </span>
-                <span className={cn("text-[0.9375rem] max-sm:sr-only", active && "font-semibold")}>{label}</span>
-                <span
+                />
+              )}
+              <li>
+                <Link
+                  href={stagePath(project.id, key)}
+                  aria-current={active ? "step" : undefined}
                   className={cn(
-                    "text-sm text-muted-foreground max-sm:sr-only",
-                    state === "update" && "font-medium text-unclear",
+                    "flex min-h-11 items-center gap-2 rounded-md px-2.5 transition-colors hover:bg-accent",
+                    active && "bg-primary-surface font-semibold text-primary hover:bg-primary-surface",
                   )}
                 >
-                  {stateLabels[state]}
-                </span>
-              </Link>
-            </li>
+                  <span
+                    key={state}
+                    aria-hidden="true"
+                    className={cn(
+                      "flex size-7 shrink-0 items-center justify-center rounded-full border border-input text-sm font-semibold",
+                      active && "border-primary",
+                      state === "done" && "animate-pop border-primary bg-primary text-primary-foreground",
+                      state === "update" && "border-unclear bg-unclear-surface text-unclear",
+                    )}
+                  >
+                    {state === "done" ? (
+                      <Check className="size-4" />
+                    ) : state === "update" ? (
+                      <RefreshCw className="size-3.5" />
+                    ) : (
+                      index + 1
+                    )}
+                  </span>
+                  {label}
+                  <span className="sr-only">, {stateLabels[state]}</span>
+                </Link>
+              </li>
+            </Fragment>
           );
         })}
       </ol>
-      {current && (
-        <p aria-hidden="true" className="mt-2 border-t pt-2 pb-1 text-center text-[0.9375rem] sm:hidden">
-          Step {position + 1} of {stages.length}: <span className="font-semibold">{current.label}</span>
-          <span className={cn("text-muted-foreground", states[current.key] === "update" && "text-unclear")}>
-            , {stateLabels[states[current.key]].toLowerCase()}
-          </span>
-        </p>
-      )}
     </nav>
   );
 }

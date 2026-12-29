@@ -1,4 +1,3 @@
-import { BriefPreview } from "@/components/landing/brief-preview";
 import { Features } from "@/components/landing/features";
 import { FinalCta } from "@/components/landing/final-cta";
 import { Hero } from "@/components/landing/hero";
@@ -12,7 +11,6 @@ export default function HomePage() {
       <Problem />
       <HowItWorks />
       <Features />
-      <BriefPreview />
       <FinalCta />
     </>
   );

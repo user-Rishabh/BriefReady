@@ -35,15 +35,15 @@ const features = [
 
 export function Features() {
   return (
-    <section id="features" aria-labelledby="features-heading" className="border-t bg-card">
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+    <section id="features" aria-labelledby="features-heading">
+      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 lg:py-16">
         <h2 id="features-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Features
+          Everything stays easy to check
         </h2>
-        <ul className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-x-12 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ name, description, Icon }) => (
             <li key={name}>
-              <Icon aria-hidden="true" className="size-6" />
+              <Icon aria-hidden="true" className="size-6 text-primary" />
               <h3 className="mt-3 text-lg font-semibold">{name}</h3>
               <p className="mt-1.5 leading-relaxed text-muted-foreground">{description}</p>
             </li>

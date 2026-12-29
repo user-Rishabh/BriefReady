@@ -28,7 +28,7 @@ export function ReviewForm({ itemId, values, onSave, onCancel }: ReviewFormProps
   return (
     <form
       noValidate
-      className="space-y-4 border-t pt-4"
+      className="max-w-2xl space-y-4 border-t pt-5"
       onSubmit={handleSubmit(({ classification, description, question }) =>
         onSave({ classification, description: description.trim(), question: question.trim() }),
       )}

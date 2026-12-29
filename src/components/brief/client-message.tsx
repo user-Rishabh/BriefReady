@@ -33,6 +33,7 @@ export function ClientMessage({ brief, onChange }: ClientMessageProps) {
   const controllerRef = useRef<AbortController | null>(null);
   const message = brief.messages[length];
   const edited = isMessageEdited(message);
+  const copiedCurrent = brief.copied?.length === length && brief.copied.basis === messageBasis(brief, length);
   const outdated = message.basis !== messageBasis(brief, length);
 
   useEffect(
@@ -75,7 +76,7 @@ export function ClientMessage({ brief, onChange }: ClientMessageProps) {
   const request = (reword: boolean) => (edited ? setConfirming({ reword }) : void regenerate(reword));
 
   return (
-    <div className="mt-5">
+    <div className="flex min-h-full flex-col">
       <fieldset disabled={busy} className="flex w-fit rounded-md border border-input bg-card p-1">
         <legend className="sr-only">Message length</legend>
         {lengths.map(({ value, label }) => (
@@ -120,7 +121,6 @@ export function ClientMessage({ brief, onChange }: ClientMessageProps) {
       </div>
       <Textarea
         id="client-message"
-        rows={length === "concise" ? 14 : 20}
         maxLength={6000}
         readOnly={busy}
         aria-busy={busy}
@@ -132,7 +132,7 @@ export function ClientMessage({ brief, onChange }: ClientMessageProps) {
             messages: { ...current.messages, [length]: { ...current.messages[length], text } },
           }));
         }}
-        className="mt-2"
+        className="mt-2 min-h-48 flex-1 resize-none"
       />
       <p className="mt-2 text-sm text-muted-foreground">
         BriefReady never sends messages. Copy it and send it yourself.
@@ -140,7 +140,7 @@ export function ClientMessage({ brief, onChange }: ClientMessageProps) {
       <div className="mt-3 flex flex-wrap gap-2">
         <CopyButton
           label="Copy message"
-          variant={brief.copied ? "outline" : "default"}
+          variant={copiedCurrent ? "outline" : "default"}
           getText={() => message.text}
           onCopied={() => onChange((current) => markCopied(current, length))}
           disabled={busy || message.text.trim() === ""}

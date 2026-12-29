@@ -28,11 +28,11 @@ export function WithBrief({ children }: WithBriefProps) {
         title="There is no brief yet"
         action={
           <Button asChild>
-            <Link href={stagePath(project.id, "analysis")}>Go to Analysis</Link>
+            <Link href={stagePath(project.id, "check")}>Go to Check</Link>
           </Button>
         }
       >
-        <p>This step uses the brief. Check the analysis first, then choose Create Brief at the end of that page.</p>
+        <p>Check the points first, then choose Create Brief at the bottom of that page.</p>
       </EmptyState>
     );
   }
@@ -48,17 +48,12 @@ function OutdatedNotice({ project }: { project: Project }) {
   const generation = useBriefGeneration(project);
 
   return (
-    <div className="mt-6">
-      <div className="rounded-lg border border-unclear bg-unclear-surface p-5">
-        <p className="font-semibold text-unclear">Your review has changed since this brief was made</p>
-        <p className="mt-1 leading-relaxed">
-          The brief still shows the older version. Update it to use your latest review. You decide what happens to
-          your own edits.
-        </p>
+    <div className="shrink-0 px-5 pt-4 sm:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 rounded-lg bg-unclear-surface px-4 py-3 text-unclear">
+        <p>You changed a point after this brief was made. Update the brief to use it. Your own edits are safe.</p>
         <Button
           type="button"
           size="sm"
-          className="mt-3"
           disabled={generation.busy}
           onClick={() => void generation.generate()}
         >

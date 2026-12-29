@@ -2,11 +2,9 @@ import { describeStatus, isOutdated, messageBasis } from "@/lib/brief";
 import type { Project } from "@/types/project";
 
 export const stages = [
-  { key: "request", label: "Request", description: "What the client wrote." },
-  { key: "analysis", label: "Analysis", description: "What is clear, unclear and missing." },
-  { key: "brief", label: "Brief", description: "What is agreed and what is still open." },
-  { key: "communication", label: "Communication", description: "Questions and a message for the client." },
-  { key: "review", label: "Final Review", description: "Check everything and approve it." },
+  { key: "check", label: "Check", instruction: "Go through the points one by one. Unclear ones come first." },
+  { key: "brief", label: "Brief", instruction: "Read the brief and change anything that is wrong." },
+  { key: "send", label: "Send", instruction: "Copy a ready message for your client and approve the brief." },
 ] as const;
 
 export type StageKey = (typeof stages)[number]["key"];
@@ -16,17 +14,15 @@ export type StageState = "done" | "update" | "todo";
 /** Reads the state from saved work. Opening a page never completes a stage. */
 export function stageStates(project: Project): Record<StageKey, StageState> {
   const { brief } = project;
-  // A project is saved only after its request has been analysed.
-  if (!brief) return { request: "done", analysis: "todo", brief: "todo", communication: "todo", review: "todo" };
+  if (!brief) return { check: "todo", brief: "todo", send: "todo" };
 
   const outdated = isOutdated(project);
-  const copyIsCurrent = brief.copied && brief.copied.basis === messageBasis(brief, brief.copied.length);
+  const copyIsCurrent = brief.copied?.basis === (brief.copied && messageBasis(brief, brief.copied.length));
+  const wasFinished = brief.approvalRemoved || (brief.copied !== undefined && (outdated || !copyIsCurrent));
   return {
-    request: "done",
-    analysis: "done",
+    check: "done",
     brief: outdated ? "update" : brief.checkedAt ? "done" : "todo",
-    communication: !brief.copied ? "todo" : copyIsCurrent && !outdated ? "done" : "update",
-    review: brief.approval ? "done" : brief.approvalRemoved ? "update" : "todo",
+    send: wasFinished ? "update" : brief.copied && brief.approval ? "done" : "todo",
   };
 }
 

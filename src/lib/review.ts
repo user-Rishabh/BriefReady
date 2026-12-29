@@ -13,7 +13,7 @@ export interface ReviewItem {
   original: ClassifiedItem;
   /** Set once a person has changed the item. */
   edits: ItemEdits | null;
-  /** Set when a person has looked at an item that needed review and kept it. */
+  /** Set when a person has looked at the item. */
   checked: boolean;
   removed: boolean;
 }
@@ -43,6 +43,9 @@ export function currentValues({ original, edits }: ReviewItem): ItemEdits {
     }
   );
 }
+
+/** True once a person has looked at the item or changed it. */
+export const isReviewed = (item: ReviewItem) => item.checked || item.edits !== null;
 
 function isUnchanged(original: ClassifiedItem, edits: ItemEdits) {
   return (

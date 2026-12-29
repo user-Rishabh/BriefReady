@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
       destination: "/projects/:id",
       permanent: false,
     },
+    { source: "/projects/:id/analysis", destination: "/projects/:id/check", permanent: false },
+    { source: "/projects/:id/communication", destination: "/projects/:id/send", permanent: false },
+    { source: "/projects/:id/review", destination: "/projects/:id/send", permanent: false },
     { source: "/workspace", destination: "/projects/new", permanent: false },
   ],
   turbopack: {
