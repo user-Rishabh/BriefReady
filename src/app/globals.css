@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8f9f8;
+  --foreground: #262b2e;
+  --card: #ffffff;
+  --card-foreground: #262b2e;
+  --primary: #262b2e;
+  --primary-foreground: #ffffff;
+  --secondary: #eceeec;
+  --secondary-foreground: #262b2e;
+  --muted: #eff1ef;
+  --muted-foreground: #596166;
+  --accent: #eceeec;
+  --accent-foreground: #262b2e;
+  --destructive: #a5312a;
+  --border: #dbdfdc;
+  --input: #868f8a;
+  --ring: #262b2e;
+  --radius: 0.5rem;
+
+  /* Requirement statuses. Highlighter yellow is reserved for the client's own words. */
+  --highlight: #ffe66b;
+  --unclear: #8a4a08;
+  --unclear-surface: #fdf3e4;
+  --missing: #a5312a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
+  --color-unclear: var(--unclear);
+  --color-unclear-surface: var(--unclear-surface);
+  --color-missing: var(--missing);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
