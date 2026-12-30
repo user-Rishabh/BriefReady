@@ -1,3 +1,4 @@
+import type { AlternativesResult, BlueprintCollision, GeneratedBlueprint, ProjectCategory } from "@/types/blueprint";
 import type { GeneratedBrief, MessageInput, MessageLength, MessageResult, ReviewedItem } from "@/types/brief";
 import type { ClassificationResult } from "@/types/classification";
 import type { ComparisonResult, InterpretationRun, RunNumber } from "@/types/lab";
@@ -161,4 +162,69 @@ export function runInterpretation(request: string, sessionId: string, runNumber:
 
 export function compareInterpretations(request: string, runs: InterpretationRun[], signal: AbortSignal) {
   return post("/api/interpretation/compare", { request, runs }, isComparisonResult, signal);
+}
+
+function isGeneratedBlueprint(data: unknown): data is GeneratedBlueprint {
+  const bp = data as GeneratedBlueprint | null;
+  return (
+    typeof bp?.project_category === "string" &&
+    Array.isArray(bp?.containers) &&
+    Array.isArray(bp?.elements) &&
+    typeof bp?.summary === "object"
+  );
+}
+
+function isAlternativesResult(data: unknown): data is AlternativesResult {
+  const res = data as AlternativesResult | null;
+  return (
+    typeof res?.element_id === "string" &&
+    Array.isArray(res?.alternatives) &&
+    Array.isArray(res?.comparison)
+  );
+}
+
+export function generateBlueprint(
+  request: string,
+  projectName: string,
+  items: ReviewedItem[],
+  collisions: BlueprintCollision[],
+  signal: AbortSignal,
+) {
+  return post(
+    "/api/blueprint/generate",
+    { request, project_name: projectName, items, collisions },
+    isGeneratedBlueprint,
+    signal,
+  );
+}
+
+export function refreshBlueprint(
+  request: string,
+  projectName: string,
+  items: ReviewedItem[],
+  collisions: BlueprintCollision[],
+  signal: AbortSignal,
+) {
+  return post(
+    "/api/blueprint/refresh",
+    { request, project_name: projectName, items, collisions },
+    isGeneratedBlueprint,
+    signal,
+  );
+}
+
+export function fetchAlternatives(
+  input: {
+    request: string;
+    element_id: string;
+    title: string;
+    description: string;
+    category: string;
+    source_text: string | null;
+    project_category: ProjectCategory;
+    use_ai?: boolean;
+  },
+  signal: AbortSignal,
+) {
+  return post("/api/blueprint/alternatives", input, isAlternativesResult, signal);
 }

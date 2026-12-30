@@ -2,8 +2,8 @@
 
 import { createContext, use, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Check, MessageSquareQuote, Pencil } from "lucide-react";
+import { useParams, useRouter, useSelectedLayoutSegment } from "next/navigation";
+import { ArrowLeft, Check, LayoutGrid, MessageSquareQuote, Pencil } from "lucide-react";
 
 import { AppPage } from "@/components/layout/app-page";
 import { ProjectStatusBadge } from "@/components/project/project-status-badge";
@@ -42,6 +42,7 @@ export function ProjectLoading() {
 /** One small bar for the name, the steps and the client's message. The step gets the rest of the window. */
 export function ProjectShell({ children }: { children: React.ReactNode }) {
   const { id } = useParams<{ id: string }>();
+  const segment = useSelectedLayoutSegment();
   const project = useProject(id);
   const saved = useIsSaved(id);
   const [open, setOpen] = useState<"name" | "message" | null>(null);
@@ -99,12 +100,24 @@ export function ProjectShell({ children }: { children: React.ReactNode }) {
           <div className="max-xl:col-span-2 max-xl:row-start-2">
             <StageProgress project={project} />
           </div>
-          <Button variant="outline" size="sm" className="xl:ml-2" onClick={() => setOpen("message")}>
-            <MessageSquareQuote aria-hidden="true" />
-            <span className="max-sm:sr-only xl:max-2xl:inline-block xl:max-2xl:first-letter:uppercase">
-              <span className="xl:max-2xl:sr-only">Client </span>message
-            </span>
-          </Button>
+          <div className="flex items-center gap-2 xl:ml-2">
+            <Button
+              asChild
+              variant={segment === "blueprint" ? "default" : "outline"}
+              size="sm"
+            >
+              <Link href={`/projects/${project.id}/blueprint`}>
+                <LayoutGrid aria-hidden="true" />
+                <span className="max-sm:sr-only">Visual Blueprint</span>
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setOpen("message")}>
+              <MessageSquareQuote aria-hidden="true" />
+              <span className="max-sm:sr-only xl:max-2xl:inline-block xl:max-2xl:first-letter:uppercase">
+                <span className="xl:max-2xl:sr-only">Client </span>message
+              </span>
+            </Button>
+          </div>
         </div>
         {!saved && (
           <p role="alert" className="shrink-0 bg-unclear-surface px-5 py-3 text-unclear sm:px-8">

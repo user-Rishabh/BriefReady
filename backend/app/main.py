@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import analysis, brief, interpretation
+from app.api.routes import analysis, blueprint, brief, interpretation
 from app.core.config import get_settings
 from app.core.errors import AnalysisError
 
@@ -63,3 +63,4 @@ async def health() -> dict:
 app.include_router(analysis.router)
 app.include_router(brief.router)
 app.include_router(interpretation.router)
+app.include_router(blueprint.router)

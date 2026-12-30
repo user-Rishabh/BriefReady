@@ -1,4 +1,5 @@
 import type { ReviewItem } from "@/lib/review";
+import type { BlueprintState } from "@/types/blueprint";
 import type { Brief } from "@/types/brief";
 import type { ClassificationResult } from "@/types/classification";
 import type { ExtractionResult } from "@/types/extraction";
@@ -21,4 +22,6 @@ export interface Project {
   checkedAt?: string;
   /** The Interpretation Lab, newest first. Left out until it is first used. */
   lab?: LabSession[];
+  /** Phase 6 Visual Blueprint & proposal selections. Optional for backward compatibility. */
+  blueprint?: BlueprintState | null;
 }
