@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Agreement } from "@/components/project/agreement";
@@ -67,16 +66,20 @@ export default function Collaboration() {
   const chosen = projects?.find((p) => p.id === localId);
   const saved = account?.projects.find((p) => p.source === localId);
   return (
-    <main id="main" className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <Link href="/projects" className="font-semibold">
-          ← All projects
-        </Link>
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-5 py-8 sm:px-8 sm:py-9">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-4">
+        <div>
+          <h1 className="font-serif text-3xl font-bold tracking-tight">Client reviews</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Share project scopes privately and collect client replies or approvals.
+          </p>
+        </div>
         {account && (
           <div className={row}>
-            {account.email}
+            <span className="text-sm text-muted-foreground">{account.email}</span>
             <Button
               variant="outline"
+              size="sm"
               disabled={busy}
               onClick={() =>
                 run(async () => {
@@ -90,7 +93,6 @@ export default function Collaboration() {
           </div>
         )}
       </div>
-      <h1 className="font-serif text-4xl">Client reviews</h1>
       {error && (
         <p role="alert" className="sticky top-2 z-20 rounded-lg border bg-card p-4 text-destructive">
           {error}
@@ -209,7 +211,7 @@ export default function Collaboration() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

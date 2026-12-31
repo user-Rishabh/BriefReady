@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, FolderOpen, LayoutDashboard, Plus, Settings } from "lucide-react";
+import { ArrowLeft, FolderOpen, LayoutDashboard, Plus, Settings, Users } from "lucide-react";
 
 import { Logo } from "@/components/layout/logo";
 import { MobileMenu } from "@/components/layout/mobile-menu";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { label: "Overview", href: "/dashboard", Icon: LayoutDashboard },
   { label: "All Projects", href: PROJECTS_PATH, Icon: FolderOpen },
+  { label: "Client Reviews", href: "/collaborate", Icon: Users },
   { label: "New Analysis", href: NEW_ANALYSIS_PATH, Icon: Plus },
   { label: "Settings", href: "/settings", Icon: Settings },
 ];
