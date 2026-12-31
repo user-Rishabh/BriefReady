@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Loader2, RefreshCw } from "lucide-react";
+import { ArrowRight, Loader2, RefreshCw, Share2 } from "lucide-react";
 
+import { AlternativePreviewsDialog } from "@/components/blueprint/alternative-previews-dialog";
 import { BlueprintCanvas } from "@/components/blueprint/blueprint-canvas";
 import { ElementDetails } from "@/components/blueprint/element-details";
+import { SharePreviewDialog } from "@/components/blueprint/share-preview-dialog";
 import { useOpenProject } from "@/components/project/project-shell";
 import { StepLayout } from "@/components/project/step-layout";
 import { Button } from "@/components/ui/button";
@@ -38,6 +40,8 @@ export function BlueprintStep() {
   const [error, setError] = useState<string | null>(null);
   const [loadingAltFor, setLoadingAltFor] = useState<string | null>(null);
   const [altError, setAltError] = useState<string | null>(null);
+  const [altDialogOpen, setAltDialogOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [activeContainerId, setActiveContainerId] = useState<string>("");
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -79,14 +83,12 @@ export function BlueprintStep() {
     [project],
   );
 
-  // Auto-generate deterministic blueprint on first visit if none exists yet.
   useEffect(() => {
     if (!blueprint && !loading && !error) {
       void runBuild("generate");
     }
   }, [blueprint, loading, error, runBuild]);
 
-  // Keep active container and selected element valid.
   useEffect(() => {
     if (!blueprint) return;
     const navContainers = blueprint.generated.containers.filter((c) => c.in_navigation);
@@ -107,8 +109,16 @@ export function BlueprintStep() {
   const selectedElement =
     blueprint?.generated.elements.find((el) => el.id === selectedElementId) ?? null;
 
-  const handleLoadAlternatives = async (useAi = false) => {
+  const selectedAlternatives =
+    blueprint && selectedElement ? (blueprint.alternativesByElement[selectedElement.id] ?? null) : null;
+
+  const handleExploreAlternatives = async () => {
     if (!blueprint || !selectedElement) return;
+    if (selectedAlternatives) {
+      setAltDialogOpen(true);
+      return;
+    }
+
     setLoadingAltFor(selectedElement.id);
     setAltError(null);
     const controller = new AbortController();
@@ -122,7 +132,7 @@ export function BlueprintStep() {
           category: selectedElement.category,
           source_text: selectedElement.source_text,
           project_category: blueprint.generated.project_category,
-          use_ai: useAi,
+          use_ai: false,
         },
         controller.signal,
       );
@@ -131,9 +141,10 @@ export function BlueprintStep() {
           ? { ...current, blueprint: cacheAlternatives(current.blueprint, selectedElement.id, res) }
           : current,
       );
+      setAltDialogOpen(true);
     } catch (err) {
       setAltError(
-        err instanceof AnalysisApiError ? err.message : "Could not load visual alternatives. Try again.",
+        err instanceof AnalysisApiError ? err.message : "Could not load possible solutions. Try again.",
       );
     } finally {
       setLoadingAltFor(null);
@@ -196,8 +207,6 @@ export function BlueprintStep() {
     });
   };
 
-  const nextStage = project.brief ? "brief" : "brief";
-
   return (
     <StepLayout
       title="Visual Blueprint"
@@ -205,14 +214,20 @@ export function BlueprintStep() {
         blueprint ? (
           <span>
             Last updated {formatDateTime(blueprint.updatedAt)}
-            {outdated ? " · Review changed since this blueprint was built" : ""}
+            {outdated ? " · Requirements changed since this preview was built" : ""}
           </span>
         ) : (
-          "Inspect confirmed structure and unresolved holes before building."
+          "See what is confirmed, what is unclear, and what is missing."
         )
       }
       action={
         <>
+          {blueprint && (
+            <Button type="button" variant="outline" onClick={() => setShareOpen(true)}>
+              <Share2 aria-hidden="true" className="size-4" />
+              Share preview
+            </Button>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -227,7 +242,7 @@ export function BlueprintStep() {
             {blueprint ? "Refresh preview" : "Build preview"}
           </Button>
           <Button asChild>
-            <Link href={stagePath(project.id, nextStage)}>
+            <Link href={stagePath(project.id, "brief")}>
               Go to Brief
               <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
@@ -242,8 +257,8 @@ export function BlueprintStep() {
             className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-700/30 bg-unclear-surface px-4 py-3 text-sm text-unclear"
           >
             <p>
-              Your reviewed requirements or Lab findings have changed since this blueprint was generated. Refresh to
-              update the structure without losing your notes or proposals.
+              Your reviewed requirements changed since this blueprint was built. Refresh to update it without losing
+              your notes or proposals.
             </p>
             <Button type="button" size="sm" variant="outline" disabled={loading} onClick={() => void runBuild("refresh")}>
               Refresh preview
@@ -260,12 +275,12 @@ export function BlueprintStep() {
         {loading && !blueprint && (
           <div role="status" className="flex items-center gap-2 py-12 text-muted-foreground">
             <Loader2 aria-hidden="true" className="size-5 animate-spin" />
-            Building Visual Blueprint from your reviewed requirements...
+            Building Visual Blueprint...
           </div>
         )}
 
         {blueprint && (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)]">
             <BlueprintCanvas
               state={blueprint}
               activeContainerId={activeContainerId}
@@ -282,12 +297,11 @@ export function BlueprintStep() {
                     selectedElement.collision_ids.includes(c.decision_id),
                   )}
                   userState={userStateOf(blueprint, selectedElement.id)}
-                  alternatives={blueprint.alternativesByElement[selectedElement.id] ?? null}
+                  alternatives={selectedAlternatives}
                   loadingAlternatives={loadingAltFor === selectedElement.id}
-                  alternativesError={loadingAltFor === selectedElement.id ? altError : altError}
+                  alternativesError={loadingAltFor === selectedElement.id ? altError : null}
                   hasBrief={project.brief !== null}
-                  onLoadAlternatives={(useAi) => void handleLoadAlternatives(useAi)}
-                  onSelectAlternative={handleSelectAlternative}
+                  onExploreAlternatives={() => void handleExploreAlternatives()}
                   onClearProposal={handleClearProposal}
                   onChangeNotes={(notes) =>
                     updateProject(project.id, (current) =>
@@ -313,14 +327,24 @@ export function BlueprintStep() {
                 />
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  Select any element or placeholder in the blueprint to inspect evidence, add notes, or explore
-                  illustrative alternatives.
+                  Select any block or placeholder in the blueprint to see its details.
                 </p>
               )}
             </aside>
           </div>
         )}
       </div>
+
+      {altDialogOpen && selectedElement && selectedAlternatives && blueprint && (
+        <AlternativePreviewsDialog
+          title={selectedElement.title}
+          result={selectedAlternatives}
+          selectedProposal={userStateOf(blueprint, selectedElement.id).proposal}
+          onSelect={handleSelectAlternative}
+          onClose={() => setAltDialogOpen(false)}
+        />
+      )}
+      {shareOpen && <SharePreviewDialog project={project} onClose={() => setShareOpen(false)} />}
     </StepLayout>
   );
 }

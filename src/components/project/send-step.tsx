@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Share2 } from "lucide-react";
 
+import { SharePreviewDialog } from "@/components/blueprint/share-preview-dialog";
 import { ClientMessage } from "@/components/brief/client-message";
 import { QuestionList } from "@/components/brief/question-list";
 import { useOpenProject } from "@/components/project/project-shell";
@@ -21,6 +23,7 @@ import {
   withdrawApproval,
 } from "@/lib/brief";
 import { briefAsText, COMMITMENT_WARNING } from "@/lib/brief-text";
+import { selectedProposalsOf } from "@/lib/client-preview-export";
 import { formatDateTime } from "@/lib/format";
 import { updateProject } from "@/lib/project-store";
 import { cn } from "@/lib/utils";
@@ -31,6 +34,8 @@ export function SendStep() {
   const project = useOpenProject();
   const { id, brief } = project;
   const [part, setPart] = useState<"message" | "questions">("message");
+  const [shareOpen, setShareOpen] = useState(false);
+  const proposals = selectedProposalsOf(project);
   const onChange = (change: (brief: Brief) => Brief) =>
     updateProject(id, (current) => changeWorkingState(current, change));
 
@@ -38,7 +43,17 @@ export function SendStep() {
     <StepLayout
       title="Send the message and approve the brief"
       hint={brief ? <ApprovalHint project={{ ...project, brief }} /> : "The message is made from the brief."}
-      action={brief && <ApprovalActions project={{ ...project, brief }} />}
+      action={
+        brief && (
+          <>
+            <Button type="button" variant="outline" onClick={() => setShareOpen(true)}>
+              <Share2 aria-hidden="true" className="size-4" />
+              Share preview
+            </Button>
+            <ApprovalActions project={{ ...project, brief }} />
+          </>
+        )
+      }
     >
       <WithBrief>
         {({ brief }) => (
@@ -68,7 +83,7 @@ export function SendStep() {
                 <h3 id="message-title" className="sr-only">
                   Message for your client
                 </h3>
-                <ClientMessage brief={brief} onChange={onChange} />
+                <ClientMessage brief={brief} proposals={proposals} onChange={onChange} />
               </section>
               <section
                 id="questions"
@@ -87,6 +102,7 @@ export function SendStep() {
           </>
         )}
       </WithBrief>
+      {shareOpen && <SharePreviewDialog project={project} onClose={() => setShareOpen(false)} />}
     </StepLayout>
   );
 }

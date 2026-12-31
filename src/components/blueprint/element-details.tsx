@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Check, Copy, Lightbulb, Loader2, MessageSquarePlus, X } from "lucide-react";
+import { Check, ChevronDown, Copy, Lightbulb, Loader2, MessageSquarePlus, X } from "lucide-react";
 
-import { AlternativePreviews } from "@/components/blueprint/alternative-previews";
-import { BlueprintStatusBadge, ProvenanceBadge } from "@/components/blueprint/blueprint-status-badge";
+import { BlueprintStatusBadge, provenanceText } from "@/components/blueprint/blueprint-status-badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type {
-  AlternativePreview,
   AlternativesResult,
   BlueprintCollision,
   BlueprintElement,
@@ -24,8 +22,7 @@ interface ElementDetailsProps {
   loadingAlternatives: boolean;
   alternativesError: string | null;
   hasBrief: boolean;
-  onLoadAlternatives: (useAi?: boolean) => void;
-  onSelectAlternative: (alt: AlternativePreview) => void;
+  onExploreAlternatives: () => void;
   onClearProposal: () => void;
   onChangeNotes: (notes: string) => void;
   onChangeQuestion: (question: string) => void;
@@ -40,8 +37,7 @@ export function ElementDetails({
   loadingAlternatives,
   alternativesError,
   hasBrief,
-  onLoadAlternatives,
-  onSelectAlternative,
+  onExploreAlternatives,
   onClearProposal,
   onChangeNotes,
   onChangeQuestion,
@@ -66,67 +62,52 @@ export function ElementDetails({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Header & Badges */}
+    <div className="space-y-4">
+      {/* 1 & 2. Requirement name + Current status */}
       <div className="space-y-2 border-b pb-4">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <BlueprintStatusBadge status={effectiveStatus} />
-          <ProvenanceBadge provenance={effectiveProvenance} />
-          <span className="rounded-sm bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-            {element.category.replace(/_/g, " ")}
-          </span>
+          <span className="text-xs text-muted-foreground">{provenanceText(effectiveProvenance)}</span>
         </div>
-        <h3 className="text-base font-bold">{element.title}</h3>
-        <p className="text-sm text-foreground">{element.description}</p>
+        <h3 className="text-base font-bold text-foreground">{element.title}</h3>
+        {/* 3. Simple explanation */}
+        <p className="text-sm text-muted-foreground">{element.description}</p>
       </div>
 
-      {/* Original client evidence */}
+      {/* 4. Original client evidence (when available) */}
       {element.source_text && (
         <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Original Client Evidence</p>
+          <p className="text-xs font-semibold text-muted-foreground">Client wrote</p>
           <blockquote className="rounded-md border-l-4 border-highlight bg-muted/60 px-3 py-2 text-sm italic">
             “{element.source_text}”
           </blockquote>
         </div>
       )}
 
-      {/* Why it is unresolved */}
-      {element.reason && (
-        <div className="rounded-md border border-amber-700/20 bg-unclear-surface/60 p-3 text-sm text-unclear">
-          <p className="font-semibold">Why this is unresolved</p>
-          <p className="mt-0.5">{element.reason}</p>
-        </div>
-      )}
-
-      {/* Phase 5 Interpretation Lab collisions */}
-      {collisions.length > 0 && (
-        <div className="space-y-2 rounded-md border border-amber-700/30 bg-unclear-surface/40 p-3 text-sm">
-          <p className="flex items-center gap-1.5 font-semibold text-unclear">
-            <AlertTriangle aria-hidden="true" className="size-4 shrink-0" />
-            Phase 5 Interpretation Disagreement (Unresolved)
-          </p>
+      {/* 5. Why clarification is needed */}
+      {(element.reason || collisions.length > 0) && (
+        <div className="space-y-1.5 rounded-md border border-amber-700/20 bg-unclear-surface/50 p-3 text-sm">
+          <p className="font-semibold text-unclear">Why this needs clarification</p>
+          {element.reason && <p className="text-foreground">{element.reason}</p>}
           {collisions.map((col) => (
-            <div key={col.decision_id} className="space-y-0.5 text-xs">
-              <p className="font-medium text-foreground">
-                {col.title} ({col.status.replace(/_/g, " ")})
-              </p>
-              {col.explanation && <p className="text-muted-foreground">{col.explanation}</p>}
-            </div>
+            <p key={col.decision_id} className="text-xs text-muted-foreground">
+              {col.explanation || `${col.title} can be interpreted in more than one way.`}
+            </p>
           ))}
         </div>
       )}
 
-      {/* Selected User Proposal */}
+      {/* Active Proposal Banner */}
       {userState.proposal && (
         <div className="flex items-start justify-between gap-3 rounded-md border border-primary/30 bg-primary-surface p-3 text-sm">
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <p className="flex items-center gap-1.5 font-semibold text-primary">
               <Lightbulb aria-hidden="true" className="size-4" />
               {userState.proposal.status}
             </p>
-            <p className="font-medium text-foreground">Selected proposal: {userState.proposal.title}</p>
+            <p className="text-sm font-medium text-foreground">{userState.proposal.title}</p>
             <p className="text-xs text-muted-foreground">
-              Original requirement remains unchanged until confirmed by the client.
+              The original requirement stays unchanged until your client confirms.
             </p>
           </div>
           <Button type="button" variant="ghost" size="icon" aria-label="Clear proposal" onClick={onClearProposal}>
@@ -135,90 +116,97 @@ export function ElementDetails({
         </div>
       )}
 
-      {/* Alternatives section for unclear or missing items */}
+      {/* Primary Action for Unresolved Items: Explore Possible Solutions */}
       {isUnresolved && (
-        <div className="space-y-3 rounded-lg border bg-muted/30 p-3.5">
-          {!alternatives && !loadingAlternatives && (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-muted-foreground">
-                Explore illustrative visual options for how this requirement could work.
-              </p>
-              <Button type="button" size="sm" onClick={() => onLoadAlternatives(false)}>
-                Explore visual alternatives
-              </Button>
-            </div>
-          )}
-
-          {loadingAlternatives && (
-            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-              Preparing illustrative previews...
-            </p>
-          )}
-
+        <div className="space-y-2 pt-1">
+          <Button
+            type="button"
+            className="w-full"
+            disabled={loadingAlternatives}
+            onClick={onExploreAlternatives}
+          >
+            {loadingAlternatives ? (
+              <>
+                <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                Loading options...
+              </>
+            ) : alternatives ? (
+              "Compare possible solutions"
+            ) : (
+              "Explore possible solutions"
+            )}
+          </Button>
           {alternativesError && (
-            <p role="alert" className="text-sm text-missing">
+            <p role="alert" className="text-xs text-missing">
               {alternativesError}
             </p>
-          )}
-
-          {alternatives && (
-            <AlternativePreviews
-              result={alternatives}
-              selectedProposal={userState.proposal}
-              onSelect={onSelectAlternative}
-            />
           )}
         </div>
       )}
 
-      {/* Clarification Question & Client Message integration */}
-      <div className="space-y-2">
-        <Label htmlFor={`question-${element.id}`}>Clarification question for client</Label>
-        <Textarea
-          id={`question-${element.id}`}
-          rows={2}
-          placeholder="Write a question to confirm this requirement with your client..."
-          value={activeQuestion}
-          onChange={(e) => onChangeQuestion(e.target.value)}
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!activeQuestion.trim()}
-            onClick={handleCopyQuestion}
-          >
-            {copied ? <Check aria-hidden="true" className="size-3.5" /> : <Copy aria-hidden="true" className="size-3.5" />}
-            {copied ? "Copied" : "Copy question"}
-          </Button>
-          {hasBrief && (
+      {/* Secondary Action: Ask the Client (Collapsible) */}
+      <details className="rounded-md border bg-muted/20" open={Boolean(userState.addedToMessageAt)}>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium hover:bg-accent/50">
+          <span>Ask the client</span>
+          <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
+        </summary>
+        <div className="space-y-2.5 border-t p-3">
+          <Label htmlFor={`question-${element.id}`} className="text-xs text-muted-foreground">
+            Clarification question
+          </Label>
+          <Textarea
+            id={`question-${element.id}`}
+            rows={2}
+            placeholder="Write a short question for your client..."
+            value={activeQuestion}
+            onChange={(e) => onChangeQuestion(e.target.value)}
+          />
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={!activeQuestion.trim()}
-              onClick={() => onAddQuestionToMessage(activeQuestion.trim())}
+              onClick={handleCopyQuestion}
             >
-              <MessageSquarePlus aria-hidden="true" className="size-3.5" />
-              {userState.addedToMessageAt ? "Added to Brief questions" : "Add to Brief questions"}
+              {copied ? <Check aria-hidden="true" className="size-3.5" /> : <Copy aria-hidden="true" className="size-3.5" />}
+              {copied ? "Copied" : "Copy question"}
             </Button>
-          )}
+            {hasBrief && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!activeQuestion.trim()}
+                onClick={() => onAddQuestionToMessage(activeQuestion.trim())}
+              >
+                <MessageSquarePlus aria-hidden="true" className="size-3.5" />
+                {userState.addedToMessageAt ? "Added to Brief" : "Add to Brief"}
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      </details>
 
-      {/* User Notes */}
-      <div className="space-y-2">
-        <Label htmlFor={`notes-${element.id}`}>Your notes (persisted)</Label>
-        <Textarea
-          id={`notes-${element.id}`}
-          rows={2}
-          placeholder="Add internal notes or context about this element..."
-          value={userState.notes}
-          onChange={(e) => onChangeNotes(e.target.value)}
-        />
-      </div>
+      {/* Secondary Action: Private Notes (Collapsible) */}
+      <details className="rounded-md border bg-muted/20" open={userState.notes.trim() !== ""}>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium hover:bg-accent/50">
+          <span>Your notes</span>
+          <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
+        </summary>
+        <div className="space-y-2 border-t p-3">
+          <Label htmlFor={`notes-${element.id}`} className="sr-only">
+            Your notes
+          </Label>
+          <Textarea
+            id={`notes-${element.id}`}
+            rows={2}
+            placeholder="Add private notes about this requirement..."
+            value={userState.notes}
+            onChange={(e) => onChangeNotes(e.target.value)}
+          />
+        </div>
+      </details>
     </div>
   );
 }

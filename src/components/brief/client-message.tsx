@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { ChevronDown } from "lucide-react";
+
 import { AnalysisError } from "@/components/project/analysis-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AnalysisApiError, writeClientMessage } from "@/lib/analysis-api";
 import { isMessageEdited, markCopied, messageBasis, messageInput } from "@/lib/brief";
+import { appendProposalsToMessage, type SelectedProposalItem } from "@/lib/client-preview-export";
 import { cn } from "@/lib/utils";
 import type { Brief, MessageLength } from "@/types/brief";
 
@@ -21,15 +24,17 @@ const lengths: { value: MessageLength; label: string }[] = [
 
 interface ClientMessageProps {
   brief: Brief;
+  proposals?: SelectedProposalItem[];
   onChange: (change: (brief: Brief) => Brief) => void;
 }
 
-export function ClientMessage({ brief, onChange }: ClientMessageProps) {
+export function ClientMessage({ brief, proposals = [], onChange }: ClientMessageProps) {
   const [length, setLength] = useState<MessageLength>("concise");
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<{ reword: boolean } | null>(null);
   const [failure, setFailure] = useState<{ message: string; reword: boolean } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({});
   const controllerRef = useRef<AbortController | null>(null);
   const message = brief.messages[length];
   const edited = isMessageEdited(message);
@@ -119,6 +124,56 @@ export function ClientMessage({ brief, onChange }: ClientMessageProps) {
         <Label htmlFor="client-message">Message</Label>
         {edited ? <Badge>Edited by you</Badge> : message.source === "ai" && <Badge>Reworded by AI</Badge>}
       </div>
+      {proposals.length > 0 && (
+        <details className="mt-2 rounded-md border bg-muted/25 text-sm">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs font-medium text-foreground hover:bg-accent/50">
+            <span>Include proposed options from Visual Blueprint ({proposals.length})</span>
+            <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
+          </summary>
+          <div className="space-y-2 border-t px-3 py-2.5 text-xs">
+            <p className="text-muted-foreground">
+              Choose which options to mention. Each is labeled “Proposed — awaiting client confirmation”.
+            </p>
+            <div className="space-y-1.5">
+              {proposals.map((item) => (
+                <label key={item.elementId} className="flex cursor-pointer items-start gap-2">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(checkedIds[item.elementId])}
+                    onChange={(e) =>
+                      setCheckedIds((prev) => ({ ...prev, [item.elementId]: e.target.checked }))
+                    }
+                    className="mt-0.5"
+                  />
+                  <span>
+                    <span className="font-medium text-foreground">
+                      {item.elementTitle} — {item.proposal.title}
+                    </span>
+                    <span className="block text-muted-foreground">{item.proposal.summary}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!proposals.some((p) => checkedIds[p.elementId])}
+              onClick={() => {
+                const chosen = proposals.filter((p) => checkedIds[p.elementId]);
+                const nextText = appendProposalsToMessage(message.text, chosen);
+                onChange((current) => ({
+                  ...current,
+                  messages: { ...current.messages, [length]: { ...current.messages[length], text: nextText } },
+                }));
+                setCheckedIds({});
+              }}
+            >
+              Add selected to message
+            </Button>
+          </div>
+        </details>
+      )}
       <Textarea
         id="client-message"
         maxLength={6000}

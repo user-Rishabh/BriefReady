@@ -10,7 +10,7 @@ const STATUS_META: Record<ElementStatus, { label: string; className: string; Ico
     Icon: Check,
   },
   unclear: {
-    label: "Unclear",
+    label: "Needs clarification",
     className: "border border-amber-700/25 bg-unclear-surface text-unclear",
     Icon: CircleHelp,
   },
@@ -26,12 +26,16 @@ const STATUS_META: Record<ElementStatus, { label: string; className: string; Ico
   },
 };
 
-const PROVENANCE_LABELS: Record<Provenance, string> = {
-  client_confirmed: "Client confirmed",
-  user_approved: "User approved",
-  user_proposed: "User proposed",
-  ai_suggested: "AI suggested",
+const PROVENANCE_SENTENCE: Record<Provenance, string> = {
+  client_confirmed: "From the client's message",
+  user_approved: "Approved by you",
+  user_proposed: "Proposed by you — awaiting client confirmation",
+  ai_suggested: "Needs confirmation before building",
 };
+
+export function provenanceText(provenance: Provenance): string {
+  return PROVENANCE_SENTENCE[provenance];
+}
 
 export function BlueprintStatusBadge({ status, className }: { status: ElementStatus; className?: string }) {
   const { label, className: style, Icon } = STATUS_META[status];
@@ -45,19 +49,6 @@ export function BlueprintStatusBadge({ status, className }: { status: ElementSta
     >
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
       {label}
-    </span>
-  );
-}
-
-export function ProvenanceBadge({ provenance, className }: { provenance: Provenance; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex w-fit items-center rounded-sm bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground whitespace-nowrap",
-        className,
-      )}
-    >
-      {PROVENANCE_LABELS[provenance]}
     </span>
   );
 }
