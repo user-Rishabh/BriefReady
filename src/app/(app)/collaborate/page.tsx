@@ -24,10 +24,11 @@ import {
 } from "@/lib/collaboration";
 import type { Project } from "@/types/project";
 
-const input = "min-w-0 w-full rounded-md border bg-card px-3 py-2 text-sm";
-const card = "space-y-4 rounded-xl border bg-card p-5";
+const input =
+  "h-10 min-w-0 w-full rounded-md border border-border bg-card px-3 text-sm transition-colors placeholder:text-muted-foreground hover:border-input focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20";
+const card = "space-y-4 rounded-lg border bg-card p-5";
 const row = "flex flex-wrap items-center gap-3";
-const title = "font-serif text-2xl";
+const title = "font-serif text-xl font-bold tracking-tight";
 const modes: Record<string, string> = {
   read: "View only",
   respond: "View and respond",
@@ -76,6 +77,14 @@ export default function Collaboration() {
         </div>
         {account && (
           <div className={row}>
+            <span className="rounded-sm bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+              Freelancer account
+            </span>
+            {account.email === "demo@briefready.test" && (
+              <span className="rounded-sm border border-unclear/25 bg-unclear-surface px-2 py-0.5 text-xs font-medium text-unclear">
+                Demo
+              </span>
+            )}
             <span className="text-sm text-muted-foreground">{account.email}</span>
             <Button
               variant="outline"
@@ -113,13 +122,15 @@ export default function Collaboration() {
           }}
         >
           <h2 className={title}>{register ? "Create a freelancer account" : "Freelancer sign-in"}</h2>
-          <p>Keep shared versions and client replies in your account. Clients only need a review link.</p>
-          <label className="block">
-            Email
+          <p className="text-sm text-muted-foreground">
+            Keep shared versions and client replies in your account. Clients only need a review link.
+          </p>
+          <label className="block space-y-1.5 text-sm font-medium">
+            <span>Email</span>
             <input required name="email" type="email" autoComplete="email" className={input} />
           </label>
-          <label className="block">
-            Password · 12 or more characters
+          <label className="block space-y-1.5 text-sm font-medium">
+            <span>Password · 12 or more characters</span>
             <input
               required
               name="password"
@@ -132,10 +143,32 @@ export default function Collaboration() {
           </label>
           <div className={row}>
             <Button disabled={busy}>{register ? "Create account" : "Sign in"}</Button>
+            <Button
+              variant="outline"
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  const demo = { email: "demo@briefready.test", password: "briefready-demo-123" };
+                  try {
+                    await api("/login", demo);
+                  } catch {
+                    await api("/register", demo);
+                  }
+                  await list();
+                })
+              }
+            >
+              Enter demo account
+            </Button>
             <Button variant="ghost" type="button" onClick={() => setRegister(!register)}>
               {register ? "Sign in instead" : "Create account"}
             </Button>
           </div>
+          <p className="border-t pt-3 text-xs text-muted-foreground">
+            Demo account: <span className="font-medium text-foreground">demo@briefready.test</span> /{" "}
+            <span className="font-medium text-foreground">briefready-demo-123</span>
+          </p>
         </form>
       ) : record ? (
         <Workspace
@@ -155,7 +188,12 @@ export default function Collaboration() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           <section className={card}>
-            <h2 className={title}>Saved projects</h2>
+            <div>
+              <h2 className={title}>Account-saved projects</h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Published versions and client review links live here.
+              </p>
+            </div>
             {!account.projects.length && <p>No projects imported yet.</p>}
             {account.projects.map((p) => (
               <button

@@ -10,13 +10,18 @@ import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NEW_ANALYSIS_PATH, PROJECTS_PATH } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const items = [
+const workspaceItems = [
   { label: "Overview", href: "/dashboard", Icon: LayoutDashboard },
   { label: "All Projects", href: PROJECTS_PATH, Icon: FolderOpen },
-  { label: "Client Reviews", href: "/collaborate", Icon: Users },
   { label: "New Analysis", href: NEW_ANALYSIS_PATH, Icon: Plus },
+];
+
+const accountItems = [
+  { label: "Client Reviews", href: "/collaborate", Icon: Users },
   { label: "Settings", href: "/settings", Icon: Settings },
 ];
+
+const items = [...workspaceItems, ...accountItems];
 
 /** An open project belongs to All Projects. */
 function activeHref(pathname: string) {
@@ -31,9 +36,9 @@ interface AppLinksProps {
 }
 
 function AppLinks({ active, onNavigate }: AppLinksProps) {
-  return (
+  const renderList = (list: typeof items) => (
     <ul className="space-y-1">
-      {items.map(({ label, href, Icon }) => (
+      {list.map(({ label, href, Icon }) => (
         <li key={href}>
           <Link
             href={href}
@@ -50,6 +55,23 @@ function AppLinks({ active, onNavigate }: AppLinksProps) {
         </li>
       ))}
     </ul>
+  );
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Browser Workspace
+        </p>
+        {renderList(workspaceItems)}
+      </div>
+      <div className="border-t pt-4">
+        <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Client Portal &amp; App
+        </p>
+        {renderList(accountItems)}
+      </div>
+    </div>
   );
 }
 

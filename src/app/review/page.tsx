@@ -49,8 +49,13 @@ export default function ReviewPage() {
   const approved = page?.approvals.some((a) => a.role === "client");
   return (
     <main id="main" className="mx-auto w-full max-w-3xl px-5 py-8 sm:py-14">
-      <div className="mb-8 flex items-center justify-between">
-        <strong className="text-xl">BriefReady</strong>
+      <div className="mb-8 flex items-center justify-between border-b pb-4">
+        <div className="flex items-center gap-2.5">
+          <strong className="font-serif text-xl font-bold tracking-tight">BriefReady</strong>
+          <span className="rounded-sm bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+            Client Review Portal
+          </span>
+        </div>
         {page && (
           <Button disabled={busy} variant="outline" onClick={() => act()}>
             Refresh
@@ -83,7 +88,7 @@ export default function ReviewPage() {
                   </summary>
                   <textarea
                     aria-label={"Response for " + i.text}
-                    className="my-3 w-full rounded border p-3"
+                    className="my-3 w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-sm transition-colors placeholder:text-muted-foreground hover:border-input focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
                     maxLength={4000}
                     value={text}
                     onChange={(e) => setDrafts({ ...drafts, [i.id]: e.target.value })}
