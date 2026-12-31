@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from app.api.routes import analysis, blueprint, brief, interpretation
 from app.core.config import get_settings
 from app.core.errors import AnalysisError
+from app.collaboration.api import router as collaboration_router
 
 logger = logging.getLogger("briefready")
 
@@ -24,7 +25,8 @@ async def limit_body_size(request: Request, call_next):
         if not length.isdigit():
             error = AnalysisError("length_required", "The request size is missing.", 411, retryable=False)
             return JSONResponse(error.to_body(), status_code=411)
-        if int(length) > MAX_BODY_BYTES:
+        limit = 4 * 1024 * 1024 if request.url.path.startswith("/api/collab/projects") else MAX_BODY_BYTES
+        if int(length) > limit:
             error = AnalysisError("too_large", "This request is too large.", 413, retryable=False)
             return JSONResponse(error.to_body(), status_code=413)
     return await call_next(request)
@@ -64,3 +66,4 @@ app.include_router(analysis.router)
 app.include_router(brief.router)
 app.include_router(interpretation.router)
 app.include_router(blueprint.router)
+app.include_router(collaboration_router)

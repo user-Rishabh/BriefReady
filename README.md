@@ -13,6 +13,7 @@ Needs Python 3.11 or newer. Commands are for Windows PowerShell.
 cd backend
 py -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-dev.txt
+.venv\Scripts\python -m alembic upgrade head
 copy .env.example .env
 ```
 
@@ -47,6 +48,8 @@ Open http://localhost:3000
   questions, and its answers wait in the Brief step until the user adds them.
 - `/projects/<id>/request` edits or re-analyses the client's message.
 - Older links, such as `/workspace` and `/projects/<id>/analysis`, lead to the matching new page.
+- `/projects/<id>/blueprint` shows the Visual Blueprint. Send still supports offline HTML and print-to-PDF.
+- `/collaborate` opens the freelancer workspace. Client links open `/review` with a private URL fragment.
 
 ## Tests
 
@@ -106,10 +109,11 @@ Errors look like `{"error": {"code", "message", "retryable"}}`.
 - Phase 4, Brief and Client Message: built
 - Phase 4.5, Clearer website structure: built
 - Phase 5, Interpretation Lab: built, as step 2. Run `scripts.live_lab` to test it with your key.
-- Phase 6: not started
+- Phase 6 includes Visual Blueprint, alternative previews and selected proposals.
+- Phase 7 adds private project imports, client review links and version-specific scope agreement. See [the collaboration guide](PHASE7.md).
 
 ## Where projects are saved
 
-Each project is saved in the browser under its own key, `briefready:project:<id>`. It holds the client's
+Each local project is saved in the browser under its own key, `briefready:project:<id>`. It holds the client's
 message, the review, the brief, the client message and the Interpretation Lab history, so deleting a project removes all of it. Projects stay
-on that computer and browser, and clearing the browser data removes them. There is no login or database.
+on that computer and browser, and clearing the browser data removes the local originals. Imported copies, published scopes and collaboration activity are stored separately on the backend. Clearing browser data does not delete those copies.

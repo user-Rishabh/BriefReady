@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Share2 } from "lucide-react";
 
 import { SharePreviewDialog } from "@/components/blueprint/share-preview-dialog";
@@ -46,6 +47,7 @@ export function SendStep() {
       action={
         brief && (
           <>
+            <Button asChild><Link href={`/collaborate?local=${encodeURIComponent(id)}`}>Client review</Link></Button>
             <Button type="button" variant="outline" onClick={() => setShareOpen(true)}>
               <Share2 aria-hidden="true" className="size-4" />
               Share preview
