@@ -2,7 +2,6 @@ import { isBlueprintOutdated, userStateOf } from "@/lib/blueprint";
 import { projectTitle } from "@/lib/brief";
 import type {
   AlternativePreview,
-  BlueprintElement,
   ProjectCategory,
   UserProposal,
 } from "@/types/blueprint";

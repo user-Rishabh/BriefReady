@@ -85,29 +85,27 @@ export function BlueprintStep() {
 
   useEffect(() => {
     if (!blueprint && !loading && !error) {
-      void runBuild("generate");
+      const timer = setTimeout(() => {
+        void runBuild("generate");
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [blueprint, loading, error, runBuild]);
 
-  useEffect(() => {
-    if (!blueprint) return;
-    const navContainers = blueprint.generated.containers.filter((c) => c.in_navigation);
-    if (navContainers.length > 0 && !navContainers.some((c) => c.id === activeContainerId)) {
-      setActiveContainerId(navContainers[0].id);
-    }
-    if (
-      blueprint.generated.elements.length > 0 &&
-      (!selectedElementId || !blueprint.generated.elements.some((el) => el.id === selectedElementId))
-    ) {
-      const firstUnresolved =
-        blueprint.generated.elements.find((el) => el.status === "unclear" || el.status === "missing") ??
-        blueprint.generated.elements[0];
-      setSelectedElementId(firstUnresolved.id);
-    }
-  }, [blueprint, activeContainerId, selectedElementId]);
+  const navContainers = blueprint?.generated.containers.filter((c) => c.in_navigation) ?? [];
+  const resolvedContainerId = navContainers.some((c) => c.id === activeContainerId)
+    ? activeContainerId
+    : (navContainers[0]?.id ?? "");
+
+  const resolvedElementId =
+    blueprint && blueprint.generated.elements.some((el) => el.id === selectedElementId)
+      ? selectedElementId
+      : (blueprint?.generated.elements.find((el) => el.status === "unclear" || el.status === "missing")?.id ??
+        blueprint?.generated.elements[0]?.id ??
+        null);
 
   const selectedElement =
-    blueprint?.generated.elements.find((el) => el.id === selectedElementId) ?? null;
+    blueprint?.generated.elements.find((el) => el.id === resolvedElementId) ?? null;
 
   const selectedAlternatives =
     blueprint && selectedElement ? (blueprint.alternativesByElement[selectedElement.id] ?? null) : null;
@@ -283,8 +281,8 @@ export function BlueprintStep() {
           <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)]">
             <BlueprintCanvas
               state={blueprint}
-              activeContainerId={activeContainerId}
-              selectedElementId={selectedElementId}
+              activeContainerId={resolvedContainerId}
+              selectedElementId={resolvedElementId}
               onSelectContainer={setActiveContainerId}
               onSelectElement={setSelectedElementId}
             />
