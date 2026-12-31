@@ -35,12 +35,12 @@ export function AlternativePreviewsDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="alternatives-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-4 sm:p-6"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[90dvh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border bg-background shadow-lg">
+      <div className="flex max-h-[90dvh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border bg-background shadow-lg">
         <div className="flex items-center justify-between gap-4 border-b bg-card px-5 py-3.5 sm:px-6">
           <div>
             <h3 id="alternatives-dialog-title" className="text-base font-bold">

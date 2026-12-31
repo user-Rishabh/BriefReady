@@ -63,12 +63,12 @@ export function SharePreviewDialog({ project, onClose }: SharePreviewDialogProps
       role="dialog"
       aria-modal="true"
       aria-labelledby="share-preview-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-xl border bg-background shadow-lg">
+      <div className="w-full max-w-lg overflow-hidden rounded-lg border bg-background shadow-lg">
         <div className="flex items-center justify-between gap-3 border-b bg-card px-5 py-3.5">
           <div>
             <h3 id="share-preview-title" className="text-base font-bold">
@@ -99,7 +99,7 @@ export function SharePreviewDialog({ project, onClose }: SharePreviewDialogProps
               {data.outdated && (
                 <div
                   role="status"
-                  className="flex items-start gap-2.5 rounded-lg border border-amber-700/30 bg-unclear-surface p-3 text-xs text-unclear"
+                  className="flex items-start gap-2.5 rounded-lg border border-unclear/30 bg-unclear-surface p-3 text-xs text-unclear"
                 >
                   <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   <div className="space-y-1">

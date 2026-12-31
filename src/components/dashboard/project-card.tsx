@@ -24,12 +24,12 @@ export function ProjectCard({ project, headingLevel: Heading, onDelete }: Projec
   ];
 
   return (
-    <article className="flex h-full flex-col rounded-lg border bg-card p-5">
+    <article className="flex h-full flex-col rounded-lg border bg-card p-5 transition-colors hover:border-input">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <Heading className="min-w-0 text-lg leading-snug font-semibold break-words">{title}</Heading>
+        <Heading className="min-w-0 text-base leading-snug font-semibold break-words">{title}</Heading>
         <ProjectStatusBadge project={project} />
       </div>
-      <dl className="mt-4 mb-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[0.9375rem]">
+      <dl className="mt-3.5 mb-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
         {details.map(({ label, value }) => (
           <div key={label} className="contents">
             <dt className="text-muted-foreground">{label}</dt>
@@ -37,10 +37,11 @@ export function ProjectCard({ project, headingLevel: Heading, onDelete }: Projec
           </div>
         ))}
       </dl>
-      <div className="mt-auto flex items-center gap-2">
-        <Button asChild size="sm" variant="outline">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
+        <Button asChild size="sm" variant="default">
           <Link href={stagePath(project.id, stage?.key ?? "send")}>
-            Open Project<span className="sr-only"> {title}</span>
+            {stage ? `Continue: ${stage.label}` : "Open Project"}
+            <span className="sr-only"> {title}</span>
           </Link>
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onDelete}>

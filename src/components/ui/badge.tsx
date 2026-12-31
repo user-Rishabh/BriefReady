@@ -10,9 +10,9 @@ const badgeVariants = cva(
       variant: {
         neutral: "bg-secondary text-secondary-foreground",
         outline: "border border-dashed border-input text-muted-foreground",
-        confirmed: "bg-highlight text-foreground",
-        unclear: "bg-unclear-surface text-unclear",
-        missing: "border border-dashed border-missing text-missing",
+        confirmed: "border border-confirmed/20 bg-confirmed-surface text-confirmed",
+        unclear: "border border-unclear/20 bg-unclear-surface text-unclear",
+        missing: "border border-dashed border-input bg-muted text-missing",
       },
     },
     defaultVariants: { variant: "neutral" },

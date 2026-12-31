@@ -6,22 +6,22 @@ import type { ElementStatus, Provenance } from "@/types/blueprint";
 const STATUS_META: Record<ElementStatus, { label: string; className: string; Icon: typeof Check }> = {
   confirmed: {
     label: "Confirmed",
-    className: "border border-emerald-700/25 bg-emerald-50 text-emerald-900",
+    className: "border border-confirmed/20 bg-confirmed-surface text-confirmed",
     Icon: Check,
   },
   unclear: {
     label: "Needs clarification",
-    className: "border border-amber-700/25 bg-unclear-surface text-unclear",
+    className: "border border-unclear/20 bg-unclear-surface text-unclear",
     Icon: CircleHelp,
   },
   missing: {
     label: "Missing",
-    className: "border border-dashed border-input bg-muted text-muted-foreground",
+    className: "border border-dashed border-input bg-muted text-missing",
     Icon: CircleDashed,
   },
   proposed: {
     label: "Proposed",
-    className: "border border-primary/30 bg-primary-surface text-primary",
+    className: "border border-primary/25 bg-primary-surface text-primary",
     Icon: Lightbulb,
   },
 };

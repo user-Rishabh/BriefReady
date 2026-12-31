@@ -264,43 +264,43 @@ export function generateStandalonePreviewHtml(project: Project): string {
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #faf9f6;
-      color: #262b2e;
+      background: #F5F0E7;
+      color: #30271F;
       line-height: 1.5;
       padding: 2rem 1rem;
     }
     .wrap { max-width: 820px; margin: 0 auto; display: grid; gap: 1.25rem; }
-    .header { background: #ffffff; border: 1px solid #e0ddd5; border-radius: 10px; padding: 1.25rem 1.5rem; }
-    .header h1 { margin: 0.25rem 0 0.5rem; font-size: 1.5rem; }
+    .header { background: #FCFAF6; border: 1px solid #DED4C5; border-radius: 10px; padding: 1.25rem 1.5rem; }
+    .header h1 { margin: 0.25rem 0 0.5rem; font-size: 1.5rem; font-family: Georgia, "Times New Roman", serif; }
     .notice {
-      background: #edf0fd;
-      color: #2743d2;
-      border: 1px solid #c9d2fa;
+      background: #EFE8DC;
+      color: #705B46;
+      border: 1px solid #D5C5AE;
       border-radius: 8px;
       padding: 0.75rem 1rem;
       font-size: 0.875rem;
     }
     .counts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; font-size: 0.8125rem; }
-    .card { background: #ffffff; border: 1px solid #e0ddd5; border-radius: 10px; padding: 1.25rem 1.5rem; }
-    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid #efede7; padding-bottom: 0.625rem; }
+    .card { background: #FCFAF6; border: 1px solid #DED4C5; border-radius: 10px; padding: 1.25rem 1.5rem; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid #E8DFD0; padding-bottom: 0.625rem; }
     .section-head h2 { margin: 0; font-size: 1.125rem; }
     .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
-    .badge-confirmed { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .badge-unclear { background: #fdf3e4; color: #8a4a08; border: 1px solid #f5d09b; }
-    .badge-missing { background: #f2f0ea; color: #5b6063; border: 1px dashed #8b8a84; }
-    .badge-proposed { background: #edf0fd; color: #2743d2; border: 1px solid #c9d2fa; }
-    .item { border: 1px solid #e0ddd5; border-radius: 8px; padding: 0.875rem 1rem; margin-bottom: 0.75rem; }
+    .badge-confirmed { background: #EBF2ED; color: #2D5A3F; border: 1px solid #C5DACB; }
+    .badge-unclear { background: #FBF1E1; color: #8F5812; border: 1px solid #E8CFA8; }
+    .badge-missing { background: #EFE8DC; color: #6E6359; border: 1px dashed #BBAE9C; }
+    .badge-proposed { background: #EFE8DC; color: #705B46; border: 1px solid #D5C5AE; }
+    .item { border: 1px solid #DED4C5; border-radius: 8px; padding: 0.875rem 1rem; margin-bottom: 0.75rem; }
     .item:last-child { margin-bottom: 0; }
     .item h3 { margin: 0 0 0.35rem; font-size: 0.95rem; }
     .item p { margin: 0.25rem 0; font-size: 0.9rem; }
     .item-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .confirmed { border-color: #a7f3d0; background: #f7fefb; }
-    .unclear { border-color: #f5d09b; background: #fffbf4; }
-    .missing { border-style: dashed; background: #faf9f6; }
-    .proposed { border-color: #c9d2fa; background: #f8faff; }
-    blockquote { margin: 0.5rem 0 0; padding: 0.35rem 0.75rem; border-left: 3px solid #ffe66b; background: #faf9f6; font-style: italic; font-size: 0.85rem; }
-    .muted { color: #5b6063; font-size: 0.85rem; }
-    .wireframe { margin-top: 0.65rem; padding: 0.65rem 0.75rem; border: 1px dashed #c8c5bc; border-radius: 6px; background: #ffffff; font-size: 0.85rem; }
+    .confirmed { border-color: #C5DACB; background: #F6FAF7; }
+    .unclear { border-color: #E8CFA8; background: #FDF9F1; }
+    .missing { border-style: dashed; background: #F5F0E7; }
+    .proposed { border-color: #D5C5AE; background: #F8F4ED; }
+    blockquote { margin: 0.5rem 0 0; padding: 0.35rem 0.75rem; border-left: 3px solid #D5C5AE; background: #F5F0E7; font-style: italic; font-size: 0.85rem; }
+    .muted { color: #796F63; font-size: 0.85rem; }
+    .wireframe { margin-top: 0.65rem; padding: 0.65rem 0.75rem; border: 1px dashed #BBAE9C; border-radius: 6px; background: #FCFAF6; font-size: 0.85rem; }
     .wireframe-title { font-weight: 600; margin: 0 0 0.35rem; }
     .wireframe ul { margin: 0; padding-left: 1.15rem; }
     .questions { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.5rem; font-size: 0.92rem; }

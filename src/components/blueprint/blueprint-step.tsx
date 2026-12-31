@@ -252,7 +252,7 @@ export function BlueprintStep() {
         {outdated && (
           <div
             role="status"
-            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-700/30 bg-unclear-surface px-4 py-3 text-sm text-unclear"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-unclear/30 bg-unclear-surface px-4 py-3 text-sm text-unclear"
           >
             <p>
               Your reviewed requirements changed since this blueprint was built. Refresh to update it without losing

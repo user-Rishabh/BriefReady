@@ -65,7 +65,7 @@ export function BlueprintCanvas({
           <h3 className="text-sm font-semibold text-foreground">{categoryLabel}</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-sm bg-emerald-50 px-2 py-0.5 font-medium text-emerald-900">
+          <span className="rounded-sm bg-confirmed-surface px-2 py-0.5 font-medium text-confirmed">
             {generated.summary.confirmed_count} Confirmed
           </span>
           <span className="rounded-sm bg-unclear-surface px-2 py-0.5 font-medium text-unclear">
@@ -145,7 +145,7 @@ export function BlueprintCanvas({
             )}
 
             {generated.collisions.length > 0 && (
-              <div className="space-y-2 rounded-md border border-amber-700/20 bg-unclear-surface/40 p-3 text-xs">
+              <div className="space-y-2 rounded-md border border-unclear/25 bg-unclear-surface/40 p-3 text-xs">
                 <p className="font-semibold text-unclear">
                   Points where different readings disagreed ({generated.collisions.length})
                 </p>
@@ -204,7 +204,7 @@ function VisualProductFrame({
 }) {
   if (category === "mobile_app") {
     return (
-      <div className="mx-auto max-w-sm overflow-hidden rounded-[2rem] border-4 border-foreground/15 bg-card shadow-sm">
+      <div className="mx-auto max-w-sm overflow-hidden rounded-2xl border-2 border-input/60 bg-card shadow-xs">
         <div className="flex items-center justify-between border-b bg-muted/60 px-5 py-2 text-[11px] font-medium text-muted-foreground">
           <span>{title}</span>
           <span>Mobile preview</span>
@@ -250,7 +250,7 @@ function VisualProductFrame({
 
   if (category === "web_app") {
     return (
-      <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+      <div className="overflow-hidden rounded-lg border bg-card">
         <div className="flex items-center justify-between border-b bg-muted/50 px-4 py-2 text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">{title}</span>
           <span>Web application</span>
@@ -295,7 +295,7 @@ function VisualProductFrame({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+    <div className="overflow-hidden rounded-lg border bg-card">
       <div className="border-b bg-muted/50 px-4 py-2.5">
         <div className="mb-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -400,10 +400,10 @@ function VisualBlockGrid({
             className={cn(
               "flex flex-col items-start justify-between gap-2 rounded-lg border p-3.5 text-left transition-all",
               isSelected && "ring-2 ring-primary",
-              effectiveStatus === "confirmed" && "border-emerald-700/25 bg-emerald-50/35 hover:bg-emerald-50/65",
-              effectiveStatus === "unclear" && "border-amber-700/30 bg-unclear-surface/45 hover:bg-unclear-surface/80",
-              effectiveStatus === "missing" && "border-dashed border-input bg-muted/35 hover:bg-muted/65",
-              effectiveStatus === "proposed" && "border-primary/40 bg-primary-surface/45 hover:bg-primary-surface/80",
+              effectiveStatus === "confirmed" && "border-confirmed/25 bg-confirmed-surface/40 hover:bg-confirmed-surface/70",
+              effectiveStatus === "unclear" && "border-unclear/25 bg-unclear-surface/50 hover:bg-unclear-surface/80",
+              effectiveStatus === "missing" && "border-dashed border-input bg-muted/40 hover:bg-muted/70",
+              effectiveStatus === "proposed" && "border-primary/35 bg-primary-surface/50 hover:bg-primary-surface/80",
             )}
           >
             <div className="flex w-full items-center justify-between gap-2">

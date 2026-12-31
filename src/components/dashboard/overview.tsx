@@ -25,11 +25,11 @@ export function Overview() {
 
   return (
     <>
-      <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-4">
+      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-4">
         {totals.map(({ label, value }) => (
           <div key={label} className="flex flex-col-reverse justify-end gap-1 bg-card px-5 py-4">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-3xl leading-none font-bold">{value}</dd>
+            <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+            <dd className="text-2xl leading-none font-bold">{value}</dd>
           </div>
         ))}
       </dl>

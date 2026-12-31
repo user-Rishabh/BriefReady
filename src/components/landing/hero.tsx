@@ -6,23 +6,21 @@ import { NEW_ANALYSIS_PATH, siteConfig } from "@/lib/site";
 
 export function Hero() {
   return (
-    <section className="bg-primary text-primary-foreground [&_:focus-visible]:outline-current">
+    <section className="border-b border-border bg-secondary/50 text-foreground">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-12">
         <div>
-          <h1 className="text-[2.5rem] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[3.25rem]">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
+            Project Request Crash-Test
+          </p>
+          <h1 className="font-serif text-3xl leading-[1.12] font-bold tracking-[-0.02em] sm:text-4xl lg:text-[2.75rem]">
             {siteConfig.headline}
           </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-primary-foreground/85">{siteConfig.description}</p>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">{siteConfig.description}</p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="bg-card text-primary hover:bg-card/90">
+            <Button asChild size="lg">
               <Link href={NEW_ANALYSIS_PATH}>Analyse a Client Request</Link>
             </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-primary-foreground/60 bg-transparent hover:bg-primary-foreground/10"
-            >
+            <Button asChild size="lg" variant="outline">
               <Link href="/#how-it-works">See How It Works</Link>
             </Button>
           </div>

@@ -86,7 +86,7 @@ export function ElementDetails({
 
       {/* 5. Why clarification is needed */}
       {(element.reason || collisions.length > 0) && (
-        <div className="space-y-1.5 rounded-md border border-amber-700/20 bg-unclear-surface/50 p-3 text-sm">
+        <div className="space-y-1.5 rounded-md border border-unclear/25 bg-unclear-surface/50 p-3 text-sm">
           <p className="font-semibold text-unclear">Why this needs clarification</p>
           {element.reason && <p className="text-foreground">{element.reason}</p>}
           {collisions.map((col) => (

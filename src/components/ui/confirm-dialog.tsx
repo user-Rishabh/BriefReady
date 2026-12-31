@@ -40,7 +40,7 @@ export function ConfirmDialog({ title, children, actions = [], closeLabel = "Can
         onClose();
       }}
       className={cn(
-        "m-auto w-[calc(100%-2.5rem)] rounded-lg border border-input bg-card p-6 text-foreground backdrop:bg-foreground/40",
+        "m-auto w-[calc(100%-2.5rem)] rounded-lg border border-border bg-card p-6 text-foreground shadow-lg backdrop:bg-foreground/30",
         wide ? "max-w-2xl" : "max-w-lg",
       )}
     >
